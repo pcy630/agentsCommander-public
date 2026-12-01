@@ -10,6 +10,8 @@ import dev.agentsmaster.adapter_api.driver.SessionRequest;
 import dev.agentsmaster.adapter_api.driver.TurnIntent;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -185,7 +187,11 @@ class DshDriverTest {
     /** The end of the transport makes every pending request unanswerable and fails waiting control calls. */
     @Test void theEndOfTheStreamDropsPendingAndFailsWaitingRequests() throws Exception {
         List<DriverSignal> signals = new CopyOnWriteArrayList<>();
-        try (var io = FakeIo.empty(); var driver = new DshDriver(io, signals::add)) {
+        var streamEnd = new CountDownLatch(1);
+        try (var io = FakeIo.empty(); var driver = new DshDriver(io, signal -> {
+            signals.add(signal);
+            if (signal instanceof DriverSignal.Closed) streamEnd.countDown();
+        })) {
             open(io, driver);
             beginTurn(io, driver);
             io.feed(line("""
@@ -193,16 +199,17 @@ class DshDriverTest {
                  "toolCall":{"toolCallId":"c4"},"options":[{"optionId":"allow-once","kind":"allow_once"}]}}
                 """.formatted(SESSION)));
             awaitType(signals, AgentSignalType.DECISION_REQUEST);
+            JsonNode permission = refOf(signals);
 
             var prepareClose = driver.prepareClose();
             io.endStdout();
-            assertThrows(Exception.class, () -> prepareClose.toCompletableFuture().get(2, TimeUnit.SECONDS),
+            assertThrows(ExecutionException.class, () -> prepareClose.toCompletableFuture().get(2, TimeUnit.SECONDS),
                 "a control request that can never be answered must not wait forever");
 
-            var refusal = assertThrows(Exception.class, () -> driver.answer(json("13"),
+            var refusal = assertThrows(ExecutionException.class, () -> driver.answer(permission,
                 json("{\"optionId\":\"allow-once\"}")).toCompletableFuture().get());
             assertTrue(refusal.getCause().getMessage().contains("No pending permission request"));
-            assertTrue(signals.stream().anyMatch(s -> s instanceof DriverSignal.Closed),
+            assertTrue(streamEnd.await(2, TimeUnit.SECONDS),
                 "the stream's end is published as its own fact");
         }
     }
