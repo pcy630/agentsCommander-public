@@ -45,6 +45,25 @@ jobs:
           CREATE ROLE am_integration LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD 'ci_only_am_integration';
           CREATE DATABASE am_integration OWNER am_integration;
           SQL
+      - name: Bootstrap the pinned Maven distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          if MVNW_VERBOSE=true ./mvnw --version; then
+            exit 0
+          fi
+
+          # Hosted runners can be throttled by the default Maven Central endpoint.
+          # The wrapper validates the same pinned SHA-256 from either endpoint.
+          mirror=https://maven-central.storage-download.googleapis.com/maven2
+          MVNW_REPOURL="$mirror" MVNW_VERBOSE=true ./mvnw --version
+          cat > "$RUNNER_TEMP/central-mirror.xml" <<EOF
+          <settings><mirrors><mirror>
+            <id>central-google</id><mirrorOf>central</mirrorOf><url>$mirror</url>
+          </mirror></mirrors></settings>
+          EOF
+          printf 'MVNW_REPOURL=%s\n' "$mirror" >> "$GITHUB_ENV"
+          printf 'MAVEN_ARGS=--settings %s/central-mirror.xml\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Verify all Java modules and migrations
         env:
           AGENTSMASTER_TEST_JDBC_URL: jdbc:postgresql://127.0.0.1:5432/am_integration

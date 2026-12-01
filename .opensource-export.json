@@ -1,5 +1,5 @@
 {
-  "contentSha256": "c66263b9a646a68874c57f347a005314c2a4ed4cd004e1f2df219b202625ffc3",
+  "contentSha256": "7885d77bb8a37bb87da10559e3681a4de008c97dba9dc1f09e4fb4df03e9a9c0",
   "exporterVersion": "1.0",
   "files": [
     {
@@ -23,8 +23,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/public-verify.yml",
-      "sha256": "09ee39c042ade63fab5ce2320ac7314779d5244748b7dc69c74434e736e7e3f4",
-      "size": 4890
+      "sha256": "5769ba3213e99e7ce6e57667fd0b7a6063c6288fb9bca7ae8dc65f625a3bce08",
+      "size": 5795
     },
     {
       "mode": "100644",
