@@ -1229,9 +1229,9 @@ async function trashAndOpen(page: Page, title: string): Promise<Locator> {
     return panel;
 }
 
-/** A panel-level failure readout: its own alert/status, not the page banner behind the dialog. */
+/** The restore result for the affected conversation, scoped to its trash row. */
 const panelFeedback = (panel: Locator): Locator =>
-    panel.getByRole('alert').or(panel.getByRole('status'));
+    panel.getByRole('listitem').getByRole('status');
 
 test('D1 恢复 500：回收站面板内给出失败反馈、条目保留、可重试', async ({page}) => {
     const data = await open(page, {restoreStatus: 500});
