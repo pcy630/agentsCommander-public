@@ -1,5 +1,5 @@
 {
-  "contentSha256": "7885d77bb8a37bb87da10559e3681a4de008c97dba9dc1f09e4fb4df03e9a9c0",
+  "contentSha256": "76ce5f12f7929c5eb2aaa48ba37d5644b9385ea06713954a47ae0708ce83307f",
   "exporterVersion": "1.0",
   "files": [
     {
@@ -4829,8 +4829,8 @@
     {
       "mode": "100644",
       "path": "frontend/scripts/workflow-command.test.mjs",
-      "sha256": "505edd80fe7ec5024d118c086828477a49cb1df5a9f1bba41c2082e817d57863",
-      "size": 18067
+      "sha256": "55497c08570df0cf15c344638a40851b7250fb573cabd6a454d36fa9fa81b867",
+      "size": 17986
     },
     {
       "mode": "100644",

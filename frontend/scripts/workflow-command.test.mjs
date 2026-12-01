@@ -43,10 +43,6 @@ function deferred() {
     return {promise, resolve, reject};
 }
 
-async function settle(rounds = 8) {
-    for (let i = 0; i < rounds; i += 1) await new Promise(resolve => setImmediate(resolve));
-}
-
 test('storage failure means zero requests and no retry slot', async () => {
     let submissions = 0;
     const failing = {
@@ -229,21 +225,21 @@ test('a lost/unknown answer keeps the frozen key and body but does not auto-repl
 
 test('concurrent clicks with the same key merge into one request', async () => {
     const storage = memory();
+    const submitted = deferred();
     const gate = deferred();
     let submissions = 0;
     const controller = createWorkflowCommandController({
         storage,
         submit: async (_scope, _body, options) => {
             submissions += 1;
+            submitted.resolve();
             await gate.promise;
             return validReceipt(options.expectedDigest);
         },
     });
     const first = controller.freezeAndSend(scope, createCommand);
     const second = controller.freezeAndSend(scope, createCommand);
-    for (let i = 0; i < 20 && submissions === 0; i += 1) {
-        await new Promise(resolve => setImmediate(resolve));
-    }
+    await submitted.promise;
     assert.equal(submissions, 1, 'the second click joins the in-flight command');
     gate.resolve();
     const [a, b] = await Promise.all([first, second]);
@@ -305,6 +301,7 @@ test('reconcile queries the original receipt key and does not create another com
 
 test('concurrent reconcile calls coalesce to one original-key read and keep the receipt', async () => {
     const storage = memory();
+    const readStarted = deferred();
     const gate = deferred();
     let reads = 0;
     const controller = createWorkflowCommandController({
@@ -312,13 +309,14 @@ test('concurrent reconcile calls coalesce to one original-key read and keep the 
         submit: async () => { throw new WorkflowCommandUnknownError('unknown', {status: 502}); },
         readReceipt: async () => {
             reads += 1;
+            readStarted.resolve();
             return gate.promise;
         },
     });
     await controller.freezeAndSend(scope, createCommand);
     const first = controller.reconcile(scope, createCommand.commandId);
     const second = controller.reconcile(scope, createCommand.commandId);
-    await settle(2);
+    await readStarted.promise;
     assert.equal(reads, 1, 'same scope/key reconcile is coalesced, not two racing writes');
     gate.resolve(validReceipt());
     const [a, b] = await Promise.all([first, second]);
