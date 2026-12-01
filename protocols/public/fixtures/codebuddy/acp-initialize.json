@@ -1,0 +1,57 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 1,
+          "clientInfo": {
+            "name": "agentsCommander-fixture",
+            "version": "0.0.0"
+          },
+          "clientCapabilities": {
+            "fs": {
+              "readTextFile": false,
+              "writeTextFile": false
+            },
+            "terminal": false
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "protocolVersion": 1,
+          "agentCapabilities": {
+            "loadSession": true
+          },
+          "authMethods": [
+            {
+              "id": "iOA",
+              "name": "Demo method A"
+            },
+            {
+              "id": "external",
+              "name": "Demo method B"
+            },
+            {
+              "id": "internal",
+              "name": "Demo method C"
+            },
+            {
+              "id": "selfhost-demo",
+              "name": "Demo method D"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

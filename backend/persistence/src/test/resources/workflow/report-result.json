@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "commandId": "00000000-0000-4000-8000-000000000030",
+  "expectedEntityRevision": "1",
+  "type": "REPORT_RESULT",
+  "payload": {
+    "reportId": "00000000-0000-4000-8000-000000000031",
+    "expectedTaskRevision": "1",
+    "expectedAttemptRevision": "1",
+    "expectedContractRevision": "1",
+    "expectedBindingGeneration": "2",
+    "candidate": {
+      "resultId": "00000000-0000-4000-8000-000000000024",
+      "candidateRevision": "5",
+      "taskId": "00000000-0000-4000-8000-000000000011",
+      "attemptId": "00000000-0000-4000-8000-000000000012",
+      "executionContextId": "00000000-0000-4000-8000-000000000034",
+      "manifestDigest": "sha256:78dfa883730f0bd7c57633e38747cd0d4510f40ae2ec73c0735c04a160cc165b",
+      "sourceRevision": "abc123",
+      "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "complete": true
+    },
+    "acceptedAssignment": {
+      "messageId": "00000000-0000-4000-8000-000000000010",
+      "messageRevision": "1",
+      "taskId": "00000000-0000-4000-8000-000000000011",
+      "attemptId": "00000000-0000-4000-8000-000000000012",
+      "contractRevision": "1",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bindingGeneration": "2"
+    }
+  }
+}

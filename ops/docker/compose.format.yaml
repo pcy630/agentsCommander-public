@@ -1,0 +1,24 @@
+# Optional, locally registered format maintenance profile. Use with compose.yaml.
+services:
+  db:
+    entrypoint: ["docker-entrypoint.sh"]
+    command: ["postgres", "-c", "cluster_name=${AGENTSMASTER_PG_CLUSTER_NAME:?set the registered cluster name}"]
+    environment:
+      POSTGRES_USER: ${AGENTSMASTER_DB_BOOTSTRAP_USERNAME:?set the distinct initialization role}
+      POSTGRES_PASSWORD: ${AGENTSMASTER_DB_BOOTSTRAP_PASSWORD:?set the distinct initialization password}
+      AGENTSMASTER_DB_PROVISION_RUNTIME: "false"
+      AGENTSMASTER_RUNTIME_PASSWORD: ""
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+  app:
+    environment:
+      AGENTSMASTER_FORMAT_FILE: ${AGENTSMASTER_FORMAT_FILE:?set the registered format file name}
+      AGENTSMASTER_WORKFLOW_ENABLED: "true"
+      AGENTSMASTER_RUNNER_DRAIN: ${AGENTSMASTER_RUNNER_DRAIN:-false}
+    volumes:
+      - type: bind
+        source: ${AGENTSMASTER_FORMAT_LEDGER_ROOT:?set the registered external ledger root}
+        target: /run/agentsmaster-format
+        read_only: true
+        bind:
+          create_host_path: false

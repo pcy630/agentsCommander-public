@@ -1,0 +1,56 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 1,
+          "clientInfo": {
+            "name": "agentsMaster",
+            "version": "0.1.0"
+          },
+          "clientCapabilities": {
+            "fs": {
+              "readTextFile": false,
+              "writeTextFile": false
+            },
+            "terminal": false
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": 1,
+          "agentInfo": {
+            "name": "synthetic-harness-acp",
+            "version": "0.0.1"
+          },
+          "agentCapabilities": {
+            "mcpCapabilities": {
+              "http": true
+            },
+            "promptCapabilities": {
+              "image": false,
+              "audio": false,
+              "embeddedContext": false
+            },
+            "sessionCapabilities": {
+              "close": {},
+              "list": {},
+              "resume": {}
+            }
+          },
+          "authMethods": []
+        }
+      }
+    }
+  ]
+}

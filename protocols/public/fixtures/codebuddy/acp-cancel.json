@@ -1,0 +1,44 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Wait for cancellation."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/cancel",
+        "params": {
+          "sessionId": "demo-acp-session"
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "stopReason": "cancelled",
+          "_meta": {
+            "codebuddy.ai/outcome": "CANCELLED"
+          }
+        }
+      }
+    }
+  ]
+}

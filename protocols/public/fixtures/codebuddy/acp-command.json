@@ -1,0 +1,121 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Run the demo echo command."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "tool_call",
+            "toolCallId": "demo-command",
+            "title": "Bash",
+            "kind": "other",
+            "status": "in_progress",
+            "input": {},
+            "rawInput": {},
+            "_meta": {
+              "codebuddy.ai/toolName": "Bash"
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "demo-command",
+            "rawInput": {
+              "command": "echo DEMO-COMMAND"
+            },
+            "content": [
+              {
+                "type": "content",
+                "content": {
+                  "type": "text",
+                  "text": "DEMO-COMMAND"
+                }
+              }
+            ],
+            "_meta": {
+              "codebuddy.ai/toolName": "Bash"
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "CM"
+            },
+            "messageId": "demo-message"
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "DPROOF-command"
+            },
+            "messageId": "demo-message"
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "stopReason": "end_turn",
+          "_meta": {
+            "codebuddy.ai/outcome": "SUCCESS"
+          }
+        }
+      }
+    }
+  ]
+}

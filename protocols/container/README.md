@@ -1,0 +1,19 @@
+# Container evidence v2
+
+This is the production PostgreSQL wire contract. Experimental restart-proof v1 messages and SQLite state are not accepted or migrated. The public schema and the persistence resource `container/protocol-v2.schema.json` are identical.
+
+An envelope has exactly `payload` and `signature`. Its entire encoding is compact ASCII JSON with recursively sorted object keys, ordered arrays, Python-compatible ASCII escaping, no duplicate keys, whitespace, trailing input, floating point or booleans. Payload strings are bounded ASCII. Integers are nonnegative signed-64-bit values, with stricter field minima in the schema. Envelope size is at most 1 MiB; frozen sets contain at most 1024 entries. Null is permitted only for a RESERVED frozen command hash and a stopped-current fence's observed incarnation.
+
+Ed25519 signs `agentsmaster-container-proof-v2\n` followed by the canonical payload bytes. The signature is 128 lowercase hex characters. Message IDs are SHA256 of those signed bytes. Key IDs are SHA256 of the public key's DER SubjectPublicKeyInfo. Java uses standard `KeyFactory` and `Signature` Ed25519. Keys and evidence are loaded only from configured trusted paths; an unbound installation can start without a public key but cannot admit workloads.
+
+Registration and its matching commit form two phases. `maintenance_mode=NONE` has no recovery fields and cannot bypass an unfinished old environment, including an empty one. `RECOVERY` requires `operation_id`, `consumed_proof_digest`, and `consumed_generation`; only its matching signed commit completes the consumed maintenance hold. A pending registration never permits spawning.
+
+Maintenance freezes the complete unresolved membership of one committed old registration. Each exact sorted entry has `intent_id`, `run_id`, `phase`, and `command_hash`; null hash means RESERVED, while UNCERTAIN/RUNNING require a digest. The set hash is SHA256 of the canonical array, without a domain prefix. `coverage=EMPTY` means exactly the stored empty snapshot and still requires signed physical stop evidence. It is never a wildcard. `NONEMPTY` requires at least one entry. Later writes to that membership defer until proof consumption.
+
+Certificates bind the immutable old environment and maintenance revision. Exact-stop uses `linux-jvm-pg-v1`; controlled same-ID fencing uses `continuous-daemon-runc-pg-v1`. The latter has explicit running-current/stopped-current modes. Only stopped-current permits a null observed `fenced_app_incarnation`; old and new target identities remain mandatory. A certificate alone does not authorize execution.
+
+A recovery proof binds that certificate, exact frozen snapshot, operation, next generation, current target epoch/challenge/incarnation, and target gate revision. Consumption atomically records an immutable receipt, marks submitted executions stopped by host certificate and RESERVED executions never submitted, advances the gate, and leaves the hold awaiting signed registration completion. It does not change task logical outcomes. Exact replay cannot advance a counter twice.
+
+The launch-spec fixture defines a separate requested-command hash: `agentsmaster-launch-spec-v1\n`, then u32 big-endian UTF-8 lengths/counts for executable, ordered argv, absolute normalized cwd, and explicit environment overrides sorted by UTF-8 key bytes. It excludes inherited environment, executable contents, PATH resolution, and later provider protocol settings. Only the hash persists.
+
+`fixtures/registration-v2.json` contains a public-only vector produced with Python cryptography Ed25519 and verified by OpenSSL 3.5.3 and Java. Its ephemeral private key was held in memory and discarded. The launch vector uses independent Python encoding. Neither fixture describes a real deployment or grants execution authority.

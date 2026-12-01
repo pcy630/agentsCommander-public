@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+# The distributed Maven wrapper is stored with CRLF in the source archive.
+/mvnw.cmd -text !eol
+protocols/**/schema/*.json -text
+protocols/**/types/*.d.ts -text whitespace=-blank-at-eol
+protocols/**/captures/*.jsonl -text
+protocols/**/captures/*.json -text
+protocols/**/source/*.js -text whitespace=-blank-at-eol
+protocols/**/licenses/* -text whitespace=-blank-at-eol

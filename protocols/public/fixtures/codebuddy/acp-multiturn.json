@@ -1,0 +1,64 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Remember DEMO-WORD."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "stopReason": "end_turn",
+          "_meta": {
+            "codebuddy.ai/outcome": "SUCCESS"
+          }
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-second",
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Recall DEMO-WORD."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-second",
+        "result": {
+          "stopReason": "end_turn",
+          "_meta": {
+            "codebuddy.ai/outcome": "SUCCESS"
+          }
+        }
+      }
+    }
+  ]
+}

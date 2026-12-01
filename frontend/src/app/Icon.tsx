@@ -1,0 +1,12 @@
+export function Icon({ name, size = 18 }: {
+    name: string;
+    size?: number;
+}) {
+    if (name === 'refresh') return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-2l2 3M4 16l2 3a7 7 0 0 0 12-2"/></svg>;
+    if(name==='copy')return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 8h13v13H8ZM16 8V3H3v13h5"/></svg>;
+    if (name === 'more') return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>;
+    const paths: Record<string, string> = { plus: 'M12 5v14M5 12h14', send: 'm5 12 7-7 7 7M12 5v14', search: 'M21 21l-4.4-4.4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0', chevron: 'm9 5 7 7-7 7', folder: 'M3 7V5h7l2 2h9v13H3Z', file: 'M14 2H5v20h14V7ZM14 2v6h5', settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2', paperclip: 'm8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9', close: 'm6 6 12 12M6 18 18 6', stop: 'M6 6h12v12H6Z', check: 'm5 12 4 4 10-10', menu: 'M4 6h16M4 12h16M4 18h16', panel: 'M3 4h18v16H3ZM15 4v16', clock: 'M12 8v5l3 2M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0', spark: 'm12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z', trash: 'M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v6M14 11v6', restore: 'M4 11a8 8 0 1 1 2.4 5.7M4 5v6h6' };
+    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={({ more: 'M5 12h.1M12 12h.1M19 12h.1', pin: 'm16 3 5 5-4 1-3 5-4-4 5-3ZM10 14l-7 7', server: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.2M7 17h.2M11 7h.2M11 17h.2', cpu: 'M6 6h12v12H6ZM9 9h6v6H9ZM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4M18 9h4m-4 6h4', memory: 'M3 6h18v12H3ZM6 9v6m4-6v6m4-6v6m4-6v6M6 18v3m4-3v3m4-3v3m4-3v3', drive: 'M4 5h16v14H4ZM4 14h16M7 17h.1m3 0h.1', download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5', compose: 'M12 4H4v16h16v-8M10 14l2-5 7-7 3 3-7 7Z', terminal: 'm5 7 5 5-5 5M13 17h6M3 3h18v18H3Z', shield: 'm12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z', warning: 'm12 3 10 18H2ZM12 9v5m0 3v.1' } as Record<string, string>)[name] || paths[name] || paths.file}/>
+        </svg>;
+}

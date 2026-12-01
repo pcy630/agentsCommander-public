@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "commandId": "00000000-0000-4000-8000-000000000022",
+  "expectedEntityRevision": "1",
+  "type": "POST_MESSAGE",
+  "payload": {
+    "taskId": "00000000-0000-4000-8000-000000000011",
+    "attemptId": "00000000-0000-4000-8000-000000000012",
+    "text": "Continue within scope",
+    "expectedContractRevision": "1",
+    "expectedBindingGeneration": "2",
+    "requestedMode": "NEXT_SAFE_BOUNDARY"
+  }
+}

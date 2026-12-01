@@ -1,0 +1,174 @@
+/* The changes surface: a bounded file list from the real directory and one patch at a time. */
+.changes-heading {display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--line);font-size:13px}
+.changes-heading code,.workspace-directory {display:block;overflow-wrap:anywhere;white-space:pre-wrap;font-size:11px;color:var(--muted)}
+.changes-heading button {align-self:flex-start;display:flex;align-items:center;gap:6px}
+.changes-explanation {font-size:11px;line-height:1.6;color:var(--muted);margin:8px 12px;overflow-wrap:anywhere}
+.workspace-download {width:min(680px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--text,#24272c);box-sizing:border-box}
+.workspace-download[open] {display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.workspace-download::backdrop {background:rgba(20,30,50,.42)}
+.workspace-download-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.workspace-download-heading h2 {margin:0;font-size:17px}
+.workspace-download .changes-explanation {margin:0}
+.workspace-breadcrumb {display:flex;flex-wrap:wrap;gap:4px;flex:none;max-height:90px;overflow:auto}
+.workspace-breadcrumb button {font-size:12px;overflow-wrap:anywhere;text-align:left}
+.workspace-file-list {min-height:80px;max-height:45dvh;overflow:auto;border-block:1px solid var(--line);padding:8px 0;flex:1;font-size:12px}
+.workspace-file-row {padding:5px 2px;min-width:0}
+.workspace-file-row label {display:flex;align-items:center;gap:8px;min-width:0}
+.workspace-file-name {flex:1;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.workspace-file-row small {color:var(--muted);flex:none;font-size:10px}
+.workspace-folder {display:flex;gap:8px;align-items:center;width:100%;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}
+.workspace-download-footer {flex:none;font-size:12px;max-height:35dvh;overflow:auto}
+.workspace-download-footer p {margin:4px 0}
+.workspace-download-actions {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
+.workspace-download button:focus-visible,.workspace-download input:focus-visible {outline:2px solid var(--accent,#3669b3);outline-offset:2px}
+.changes-panel {
+  border-left:1px solid var(--line);
+  background:#fdfdfb;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  min-width:0
+}
+.changes-panel header {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  border-bottom:1px solid var(--line)
+}
+.changes-panel header .segmented {
+  flex:1
+}
+.diff-viewer {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  overflow:auto;
+  padding:10px 12px 16px
+}
+.git-change-list {
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:1px
+}
+.git-change {
+  width:100%;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  padding:5px 7px;
+  border-radius:6px;
+  text-align:left;
+  font-size:11px
+}
+.git-change.selected {
+  background:var(--accent-soft)
+}
+.git-change-kind {
+  width:16px;
+  flex:none;
+  text-align:center;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:#5f6671
+}
+.git-change-kind.kind-added,.git-change-kind.kind-untracked {
+  color:#3f7d54
+}
+.git-change-kind.kind-deleted,.git-change-kind.kind-unmerged {
+  color:var(--danger)
+}
+.git-change-kind.kind-modified,.git-change-kind.kind-type_changed {
+  color:#9a7420
+}
+.git-change-path {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:"Cascadia Mono","Consolas",monospace
+}
+.git-change-origin {
+  color:var(--muted);
+  max-width:40%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.code-view {
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  padding:8px 0;
+  overflow:auto;
+  font-size:11px;
+  line-height:1.55;
+  max-height:46vh
+}
+.code-view span {
+  display:block;
+  padding:0 10px;
+  white-space:pre
+}
+.diff-code span.diff-add {
+  background:#eef7ef;
+  color:#2f6b44
+}
+.diff-code span.diff-del {
+  background:#fbeeec;
+  color:#8f3a30
+}
+.diff-code span.diff-hunk {
+  background:#f1f4fa;
+  color:#3c5a8c
+}
+.diff-code span.diff-meta {
+  color:var(--muted)
+}
+.file-preview-note {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  font-size:11px;
+  color:#9a7420
+}
+.file-browser-status {
+  margin:0;
+  font-size:11px;
+  color:var(--muted)
+}
+.download-empty {
+  margin:auto;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:24px
+}
+.download-error {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  color:var(--danger)
+}
+
+@media (max-width:1080px) {
+  .changes-panel {
+    position:fixed;
+    inset:0 0 0 auto;
+    width:min(520px,100%);
+    z-index:25;
+    box-shadow:-8px 0 30px rgba(20,30,50,.18)
+  }
+}

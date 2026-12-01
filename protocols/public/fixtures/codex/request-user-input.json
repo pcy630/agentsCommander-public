@@ -1,0 +1,62 @@
+{
+  "request": {
+    "id": 555,
+    "method": "item/tool/requestUserInput",
+    "params": {
+      "itemId": "call-1",
+      "isBlocking": true,
+      "questions": [
+        {
+          "id": "scope",
+          "header": "Scope",
+          "question": "Which part?",
+          "options": [
+            {
+              "label": "backend",
+              "description": "server side"
+            },
+            {
+              "label": "frontend"
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "header": "Notes",
+          "question": "Anything else?",
+          "isOther": true,
+          "options": [
+            {
+              "label": "none"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "canonical_answer": {
+    "kind": "questions",
+    "answers": {
+      "scope": [
+        "backend"
+      ],
+      "notes": [
+        "keep the login flow"
+      ]
+    }
+  },
+  "response": {
+    "answers": {
+      "scope": {
+        "answers": [
+          "backend"
+        ]
+      },
+      "notes": {
+        "answers": [
+          "keep the login flow"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+envInfo/
+.local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.superpowers/
+.idea/
+**/target/
+**/node_modules/
+frontend/dist/
+test-results/
+playwright-report/
+*.log
+.workbuddy/
+__pycache__/

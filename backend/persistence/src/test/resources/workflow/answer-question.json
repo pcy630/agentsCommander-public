@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "commandId": "00000000-0000-4000-8000-000000000023",
+  "expectedEntityRevision": "1",
+  "type": "ANSWER_QUESTION",
+  "payload": {
+    "questionId": "00000000-0000-4000-8000-000000000017",
+    "expectedQuestionRevision": "1",
+    "answer": "Use the specified behavior"
+  }
+}

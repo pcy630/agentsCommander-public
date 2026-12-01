@@ -1,0 +1,160 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "method": "session/load",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "cwd": "/demo/workspace",
+          "mcpServers": []
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "user_message_chunk",
+            "messageId": "demo-history",
+            "content": {
+              "type": "text",
+              "text": "Remember DEMO-WORD."
+            },
+            "_meta": {
+              "codebuddy.ai": {
+                "mode": "history",
+                "offset": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "models": {
+            "currentModelId": "demo-model-a",
+            "availableModels": [
+              {
+                "modelId": "demo-model-a",
+                "name": "Model A"
+              },
+              {
+                "modelId": "demo-model-b",
+                "name": "Model B"
+              }
+            ]
+          },
+          "modes": {
+            "currentModeId": "default",
+            "availableModes": [
+              {
+                "id": "default",
+                "name": "Default"
+              },
+              {
+                "id": "plan",
+                "name": "Plan"
+              }
+            ]
+          },
+          "configOptions": [
+            {
+              "type": "select",
+              "id": "mode",
+              "name": "Demo mode",
+              "category": "mode",
+              "currentValue": "default",
+              "options": [
+                {
+                  "value": "default",
+                  "name": "Default"
+                },
+                {
+                  "value": "plan",
+                  "name": "Plan"
+                }
+              ]
+            },
+            {
+              "type": "select",
+              "id": "model",
+              "name": "Demo model",
+              "category": "model",
+              "currentValue": "demo-model-a",
+              "options": [
+                {
+                  "value": "demo-model-a",
+                  "name": "Model A"
+                },
+                {
+                  "value": "demo-model-b",
+                  "name": "Model B"
+                }
+              ]
+            },
+            {
+              "type": "select",
+              "id": "sandbox",
+              "name": "Demo sandbox",
+              "category": "sandbox",
+              "currentValue": "false",
+              "options": [
+                {
+                  "value": "true",
+                  "name": "On"
+                },
+                {
+                  "value": "false",
+                  "name": "Off"
+                }
+              ]
+            }
+          ],
+          "multitaskOn": false
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-followup",
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Recall DEMO-WORD."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-followup",
+        "result": {
+          "stopReason": "end_turn",
+          "_meta": {
+            "codebuddy.ai/outcome": "SUCCESS"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "frames": [
+    {
+      "method": "turn/started",
+      "params": {
+        "threadId": "thread-parity",
+        "turn": {
+          "id": "turn-parity",
+          "status": "inProgress"
+        }
+      }
+    },
+    {
+      "method": "item/reasoning/textDelta",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "itemId": "reasoning-1",
+        "delta": "private reasoning must not be published"
+      }
+    },
+    {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "itemId": "message-1",
+        "delta": "Hel"
+      }
+    },
+    {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "itemId": "message-1",
+        "delta": "lo"
+      }
+    },
+    {
+      "method": "item/started",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "item": {
+          "id": "call-1",
+          "type": "commandExecution"
+        }
+      }
+    },
+    {
+      "method": "item/completed",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "item": {
+          "id": "call-1",
+          "type": "commandExecution"
+        }
+      }
+    },
+    {
+      "id": 101,
+      "method": "item/commandExecution/requestApproval",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "itemId": "call-1",
+        "startedAtMs": 1700000000000,
+        "reason": "needs network"
+      }
+    },
+    {
+      "method": "item/agentMessage/delta",
+      "params": {
+        "threadId": "thread-parity",
+        "turnId": "turn-parity",
+        "itemId": "message-1",
+        "delta": "ok"
+      }
+    },
+    {
+      "method": "future/unknown",
+      "params": {
+        "token": "an unknown notification is diagnostics, never a signal"
+      }
+    },
+    {
+      "method": "turn/completed",
+      "params": {
+        "threadId": "thread-parity",
+        "turn": {
+          "id": "turn-parity",
+          "items": [],
+          "status": "completed"
+        }
+      }
+    }
+  ]
+}

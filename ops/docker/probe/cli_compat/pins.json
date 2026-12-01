@@ -1,0 +1,130 @@
+[
+  {
+    "package": "@openai/codex",
+    "version": "0.162.1",
+    "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.162.1.tgz",
+    "integrity": "sha512-NWZdi/kxyjv/8EUGFupziGU38YyleugZRM4JXgY5XFH7FUmaFA33NZS2Bmq0HPazf7S3jJQQWsZ/jAK9jsrV3Q==",
+    "sha256": "0b4b2e33a65883e4f69c903484d8dd7770b3cb8b324f520068b6fd85d42b65ea",
+    "integrity_verified": true,
+    "file": "codex.tgz",
+    "binaries": ["codex"]
+  },
+  {
+    "package": "@openai/codex",
+    "version": "0.162.1-linux-x64",
+    "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.162.1-linux-x64.tgz",
+    "integrity": "sha512-cjK2mdHIfEepZ1lQ1MX3aTQC+8ncIsvnacl/6vI2dIIcfP8/MrhTQ2+qRlkXFNDzJSj1d36quIszP+3/4CUJWQ==",
+    "sha256": "7417711678b464eee70664126e39e88bb3c84c2928da0e71f14b56e04ff5c09f",
+    "integrity_verified": true,
+    "file": "codex-native.tgz"
+  },
+  {
+    "package": "@tencent-ai/codebuddy-code",
+    "version": "2.164.0",
+    "url": "https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.164.0.tgz",
+    "integrity": "sha512-1DvSEszHJQUysANsE1GF78dn6tWWjUpQYI4xZfJe5MTQqj3AfZDTywrNYJRKW2jTLYK8QaIX5rOSB8hUNFp8wA==",
+    "sha256": "6d6f594e890a533cc8f635110e27e79e82e039a796703a7265a117cbab0281ed",
+    "integrity_verified": true,
+    "file": "codebuddy.tgz",
+    "binaries": ["codebuddy"]
+  },
+  {
+    "package": "@deepseek-ai/dsh",
+    "version": "0.2.1-rc.5",
+    "url": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.2.1-rc.5.tgz",
+    "integrity": "sha512-WkyJZv4zl9sCAxSzRctGm58m0rilGqwR6pniBiLOz5CPDfHfDuAUicg0AAazXI7oj/Cph6/cjNTncA/rpLTXpw==",
+    "sha256": "60987566f19e0ded1f7918c00a65c19c56ea25f5977ee0bfd5697c5c113ec4e1",
+    "integrity_verified": true,
+    "file": "dsh.tgz",
+    "binaries": ["dsh"],
+    "version_probe": {"args": ["--version"], "stdout": "0.2.1-rc.5"},
+    "closure": {
+      "$comment": [
+        "The top tarball's sha256 proves one file, not the tree npm resolves from it.",
+        "Scope: `scopedPrefix` packages must be `scopedVersion`; `required` and `ranged` are",
+        "checked by exact version AND integrity. Everything else npm resolves is NOT pinned here",
+        "(about 370 transitive/platform packages follow npm's own ranges), so this is not a",
+        "byte lock over the whole closure -- it is a lock over the declared part of it.",
+        "`@deepseek-ai/dsh*` is exact-pinned by the published manifest; the `@deepseek-ai/cordis*`,",
+        "`cosmokit`, `schemastery` and `node-addon-system` framework/native-helper packages ship on",
+        "their own version lines and are listed in `ranged` with the resolution observed for this",
+        "pin on 2026-10-31 (evidence: docs/superpowers/records/2026-10-31-dsh-b5-installation.md).",
+        "`node-addon-system` is on the session-persistence path (`~0.1.2` in",
+        "@deepseek-ai/dsh-session-persistence-jsonl), which is why it is declared at all; its",
+        "platform binary and the office/terminal native helpers remain optional platform packages",
+        "outside this list. A drift in any declared entry stops the build."
+      ],
+      "scopedPrefix": "@deepseek-ai/dsh",
+      "scopedVersion": "0.2.1-rc.5",
+      "required": [
+        {
+          "name": "@deepseek-ai/dsh-acp",
+          "version": "0.2.1-rc.5",
+          "integrity": "sha512-dABnzXuQtVfYtSGgoq2uANb/mzIBg3bA9bHCaLwjbJYZYfza4ZeYqqpk7CHU3/YAf+WQO4+nSegInACX64rTzg=="
+        },
+        {
+          "name": "@agentclientprotocol/sdk",
+          "version": "1.4.0",
+          "integrity": "sha512-/eufudw+aFY1LKLolT6yFE6UMmYRl7fMJ/DEONSIyR6wI3slHWITBsANRGqXEY8FRzqUxwh7QEaGiZHcJPVThg=="
+        }
+      ],
+      "ranged": [
+        {
+          "name": "@deepseek-ai/cordis",
+          "version": "4.0.5",
+          "integrity": "sha512-Sktq5axy0owk9PdnivBRNOJjHEVEibCt0+TDDZcv0+UH2KS1M910fX4kn5y45YFsrpZIi1mJf/1s5VzywMUnyg=="
+        },
+        {
+          "name": "@deepseek-ai/cordis-plugin-include",
+          "version": "1.0.10",
+          "integrity": "sha512-Rdo6Uqf9WfDbfN3dsYkYj/EW+SGuWCSfthz1PoOtZYUr6qrRpqD7ND4Gj3nUYj8XhSGIo8E3xpsck6J5nM5BYQ=="
+        },
+        {
+          "name": "@deepseek-ai/cordis-plugin-group",
+          "version": "1.0.5",
+          "integrity": "sha512-PGYqImAydmAjmy5fl1Js6qDmk0Ivt1fipa3fOj1KyyRd0tZ9i61a2rhzHc7LaSeBb/spJ1LF4k3Pcppaq+w8fw=="
+        },
+        {
+          "name": "@deepseek-ai/cosmokit",
+          "version": "1.8.6",
+          "integrity": "sha512-ZSD/fN52L498LBIOYwjIOlaLv5veY6ZEwI2yzvZUKQtctn0QAPqu8tKdJ+OF5+Tv6NBq1U+wJWH+QI6OGy5EvQ=="
+        },
+        {
+          "name": "@deepseek-ai/cordis-plugin-loader",
+          "version": "1.0.6",
+          "integrity": "sha512-fr011A782oEjkJXCY4pePt2qaPpkGvem7Rmst6Rhwgg6icgwI4eN9QBRb6S/q9XOYGVQUdvL0wXUWyNxO8WipA=="
+        },
+        {
+          "name": "@deepseek-ai/cordis-plugin-timer",
+          "version": "1.1.7",
+          "integrity": "sha512-i83gGA1WfL1kA7RMWvLLDw5KhKar3cdvGyl7E9ByrsFv3gb64XDf5b5sFxj+cgv9ZGaYc1YwGWAjwgS2f3OGNw=="
+        },
+        {
+          "name": "@deepseek-ai/schemastery",
+          "version": "3.18.5",
+          "integrity": "sha512-Mnobvqf9rHsZYv4g5edj5ddxS1oF1kIdSlz0DunUgnY3LWG5F26MqvH3YOOsSaodCgyzJ16OMN9O99/s5Crtdw=="
+        },
+        {
+          "name": "@deepseek-ai/node-addon-system",
+          "version": "0.1.2",
+          "integrity": "sha512-EFn8K+mXIXiw6s3rxX+cgp2hZTEAQdVIsURhrXnBxycSXvtQ1EQpsSVzoNKtKAQI0I0VqkEcVEjHzS/PeaGsvw=="
+        },
+        {
+          "name": "commander",
+          "version": "15.0.0",
+          "integrity": "sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg=="
+        },
+        {
+          "name": "js-yaml",
+          "version": "4.3.2",
+          "integrity": "sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA=="
+        },
+        {
+          "name": "node-addon-require-builtin",
+          "version": "0.1.9",
+          "integrity": "sha512-BCxXCMZDs/VLLh64SwKNw/me7Qx1I7Be4qxWwYVRRm8tJoOB8fL7qg6CmXhSXeUqsKt72t8RaKCX4EN+5nocVg=="
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "signals": [
+    "TURN_STARTED",
+    "TEXT_DELTA",
+    "TEXT_DELTA",
+    "TOOL_ACTIVITY",
+    "TOOL_ACTIVITY",
+    "DECISION_REQUEST",
+    "TEXT_DELTA",
+    "TURN_COMPLETED"
+  ],
+  "eofState": "CLEAN",
+  "decision": {
+    "kind": "approval",
+    "containsNativeRef": true,
+    "optionKinds": [
+      "allow_once",
+      "reject_once"
+    ]
+  }
+}

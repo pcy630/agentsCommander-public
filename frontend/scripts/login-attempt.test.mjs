@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {loginAttempt} from '../src/api/login-attempt.mjs';
+test('expired anonymous CSRF refreshes token and requires a new explicit credential submit',async()=>{let submitted=0,refreshed=0;const result=await loginAttempt(async()=>{submitted++;throw {status:403};},async()=>{refreshed++;return {authenticated:false,csrfToken:'fresh'};});assert.deepEqual(result,{session:{authenticated:false,csrfToken:'fresh'},retry:true});assert.equal(submitted,1);assert.equal(refreshed,1);});

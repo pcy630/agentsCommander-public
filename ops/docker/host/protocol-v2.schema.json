@@ -1,0 +1,1319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentsmaster:container-proof:v2",
+  "$defs": {
+    "registration": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2,
+          "maximum": 9223372036854775807
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "type": {
+          "type": "string",
+          "const": "registration",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "deployment_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "startup_challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "app_incarnation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "engine_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "container_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "started_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "host_ledger_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "restore_epoch": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "continuity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "installation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "maintenance_mode": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "RECOVERY"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "consumed_proof_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "consumed_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "version",
+        "key_id",
+        "deployment_id",
+        "storage_id",
+        "type",
+        "deployment_epoch",
+        "startup_challenge",
+        "app_incarnation",
+        "engine_id",
+        "container_id",
+        "started_at",
+        "host_ledger_id",
+        "restore_epoch",
+        "continuity_digest",
+        "installation_id",
+        "maintenance_mode"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "maintenance_mode": {
+                "const": "RECOVERY"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "operation_id",
+              "consumed_proof_digest",
+              "consumed_generation"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "operation_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "consumed_proof_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "consumed_generation"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "registration-commit": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2,
+          "maximum": 9223372036854775807
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "type": {
+          "type": "string",
+          "const": "registration-commit",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "deployment_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "startup_challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "app_incarnation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "engine_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "container_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "started_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "registration_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "host_ledger_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "restore_epoch": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "continuity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "installation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "maintenance_mode": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "RECOVERY"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "consumed_proof_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "consumed_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "version",
+        "key_id",
+        "deployment_id",
+        "storage_id",
+        "type",
+        "deployment_epoch",
+        "startup_challenge",
+        "app_incarnation",
+        "engine_id",
+        "container_id",
+        "started_at",
+        "registration_digest",
+        "host_ledger_id",
+        "restore_epoch",
+        "continuity_digest",
+        "installation_id",
+        "maintenance_mode"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "maintenance_mode": {
+                "const": "RECOVERY"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "operation_id",
+              "consumed_proof_digest",
+              "consumed_generation"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "operation_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "consumed_proof_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "consumed_generation"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "recovery-proof": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2,
+          "maximum": 9223372036854775807
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "type": {
+          "type": "string",
+          "const": "recovery-proof",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "action": {
+          "type": "string",
+          "const": "interrupt-exact-intents",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "proof_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "engine_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "old_container_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_started_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_deployment_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "old_registration_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_intents": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "intent_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "run_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              },
+              "command_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "RESERVED",
+                  "UNCERTAIN",
+                  "RUNNING"
+                ],
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              }
+            },
+            "required": [
+              "intent_id",
+              "run_id",
+              "command_hash",
+              "phase"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "RESERVED"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "command_hash": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "command_hash": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512,
+                      "pattern": "^[\\x00-\\x7f]+$"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 1024
+        },
+        "old_intent_set_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "target_startup_challenge": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "target_deployment_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "evidence_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "host_ledger_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "restore_epoch": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "certificate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "target_app_incarnation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "proof_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "installation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "maintenance_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "EMPTY",
+            "NONEMPTY"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "old_app_incarnation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "target_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "version",
+        "key_id",
+        "deployment_id",
+        "storage_id",
+        "type",
+        "action",
+        "proof_id",
+        "engine_id",
+        "old_container_id",
+        "old_started_at",
+        "old_deployment_epoch",
+        "old_registration_digest",
+        "old_intents",
+        "old_intent_set_hash",
+        "target_startup_challenge",
+        "target_deployment_epoch",
+        "generation",
+        "evidence_hash",
+        "host_ledger_id",
+        "restore_epoch",
+        "operation_id",
+        "certificate_digest",
+        "target_app_incarnation",
+        "proof_revision",
+        "installation_id",
+        "maintenance_revision",
+        "coverage",
+        "old_app_incarnation",
+        "target_revision"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coverage": {
+                "const": "EMPTY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "old_intents": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "old_intents": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stop-certificate": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2,
+          "maximum": 9223372036854775807
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "host_ledger_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "restore_epoch": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "engine_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "type": {
+          "type": "string",
+          "const": "stop-certificate",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "action": {
+          "type": "string",
+          "const": "certify-exact-environment-stopped",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "certificate_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "evidence_kind": {
+          "type": "string",
+          "const": "exact-incarnation-stop",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "validation_policy": {
+          "type": "string",
+          "const": "linux-jvm-pg-v1",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "old_container_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_started_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_deployment_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "old_registration_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_intents": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "intent_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "run_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              },
+              "command_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "RESERVED",
+                  "UNCERTAIN",
+                  "RUNNING"
+                ],
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              }
+            },
+            "required": [
+              "intent_id",
+              "run_id",
+              "command_hash",
+              "phase"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "RESERVED"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "command_hash": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "command_hash": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512,
+                      "pattern": "^[\\x00-\\x7f]+$"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 1024
+        },
+        "old_intent_set_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "evidence_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_app_incarnation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "installation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "maintenance_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "EMPTY",
+            "NONEMPTY"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "key_id",
+        "deployment_id",
+        "storage_id",
+        "host_ledger_id",
+        "restore_epoch",
+        "engine_id",
+        "type",
+        "action",
+        "certificate_id",
+        "evidence_kind",
+        "validation_policy",
+        "old_container_id",
+        "old_started_at",
+        "old_deployment_epoch",
+        "old_registration_digest",
+        "old_intents",
+        "old_intent_set_hash",
+        "evidence_hash",
+        "old_app_incarnation",
+        "installation_id",
+        "operation_id",
+        "maintenance_revision",
+        "coverage"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coverage": {
+                "const": "EMPTY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "old_intents": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "old_intents": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fence-certificate": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2,
+          "maximum": 9223372036854775807
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "storage_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "host_ledger_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "restore_epoch": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "engine_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "type": {
+          "type": "string",
+          "const": "fence-certificate",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "action": {
+          "type": "string",
+          "const": "certify-controlled-same-id-fence",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "certificate_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "evidence_kind": {
+          "type": "string",
+          "const": "controlled-same-id-fence",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "validation_policy": {
+          "type": "string",
+          "const": "continuous-daemon-runc-pg-v1",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "old_container_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_started_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_deployment_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "old_registration_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_intents": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "properties": {
+              "intent_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "run_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              },
+              "command_hash": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "RESERVED",
+                  "UNCERTAIN",
+                  "RUNNING"
+                ],
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              }
+            },
+            "required": [
+              "intent_id",
+              "run_id",
+              "command_hash",
+              "phase"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "RESERVED"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "command_hash": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "command_hash": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512,
+                      "pattern": "^[\\x00-\\x7f]+$"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 1024
+        },
+        "old_intent_set_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "evidence_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "old_app_incarnation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "fenced_started_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "fenced_app_incarnation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "continuity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "evidence_mode": {
+          "type": "string",
+          "pattern": "^(running-current|stopped-current)$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "installation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "maintenance_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "EMPTY",
+            "NONEMPTY"
+          ],
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[\\x00-\\x7f]+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "key_id",
+        "deployment_id",
+        "storage_id",
+        "host_ledger_id",
+        "restore_epoch",
+        "engine_id",
+        "type",
+        "action",
+        "certificate_id",
+        "evidence_kind",
+        "validation_policy",
+        "old_container_id",
+        "old_started_at",
+        "old_deployment_epoch",
+        "old_registration_digest",
+        "old_intents",
+        "old_intent_set_hash",
+        "evidence_hash",
+        "old_app_incarnation",
+        "fenced_started_at",
+        "fenced_app_incarnation",
+        "continuity_digest",
+        "evidence_mode",
+        "installation_id",
+        "operation_id",
+        "maintenance_revision",
+        "coverage"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coverage": {
+                "const": "EMPTY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "old_intents": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "old_intents": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_mode": {
+                "const": "stopped-current"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fenced_app_incarnation": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "fenced_app_incarnation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[\\x00-\\x7f]+$"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "signature": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$"
+    },
+    "payload": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/registration"
+        },
+        {
+          "$ref": "#/$defs/registration-commit"
+        },
+        {
+          "$ref": "#/$defs/recovery-proof"
+        },
+        {
+          "$ref": "#/$defs/stop-certificate"
+        },
+        {
+          "$ref": "#/$defs/fence-certificate"
+        }
+      ]
+    }
+  }
+}

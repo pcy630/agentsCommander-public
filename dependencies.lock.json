@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "projectVersion": "0.1.0",
+  "release": {
+    "expectedSchemaVersion": 58,
+    "helperApiVersion": 3
+  },
+  "inputs": [
+    {
+      "path": ".mvn/wrapper/maven-wrapper.properties",
+      "sha256": "9e702bcd7e68ba1cace0a3382a7082e6e1e1b321688a7a3fbf4d5ae7eb0af533"
+    },
+    {
+      "path": "backend/adapter-api/pom.xml",
+      "sha256": "957ae4f87848d58da475cd658f981e4dccf610397dd7bacb1f8641b81dbe6a5b"
+    },
+    {
+      "path": "backend/adapter-codebuddy/pom.xml",
+      "sha256": "8e523c56500b006ad4d7df9d82aee990db85a1471a76893239f3e12ac3bd5b8c"
+    },
+    {
+      "path": "backend/adapter-codex/pom.xml",
+      "sha256": "9d7b9b72336feffb8be9dd4b222e2f0750ce8b1590d8746a358fc52b1668739f"
+    },
+    {
+      "path": "backend/adapter-dsh/pom.xml",
+      "sha256": "355e5e949a258f4764f056cd51dadc52a95095885806dbfd65ce2d3e3f887a11"
+    },
+    {
+      "path": "backend/domain/pom.xml",
+      "sha256": "fa9b1e0f5d5fabe6840812f27cc9a8d8e8b3ed76263c18e2df059e3c9f8552dc"
+    },
+    {
+      "path": "backend/persistence/pom.xml",
+      "sha256": "de3e3ee5a7255baae1da0bbebf1a69146c8440626d889032e84a3124348e53a3"
+    },
+    {
+      "path": "backend/runner/pom.xml",
+      "sha256": "761db1f373a197f5ec75d261d9dac8bf8ffa789c0b27a6a28a9650bb96788bc2"
+    },
+    {
+      "path": "backend/runtime/pom.xml",
+      "sha256": "55da478b9f8560b16d46d9a1030c385d0c31f9debc0e8a437ef9395e4d5cb131"
+    },
+    {
+      "path": "backend/web/pom.xml",
+      "sha256": "76e22c6d33b49240db8c5fbc7882308086caa1a6c967c9c46e261161d2cefaa3"
+    },
+    {
+      "path": "contracts/release-contract.json",
+      "sha256": "ae2e8ff3aafcf88ab9daf56d675740a52531dc7679c301714c4e0b6a26a58ebb"
+    },
+    {
+      "path": "contracts/tooling-lock.json",
+      "sha256": "4cbe56f25f88bfcf4ecfeff67e501b809ef324cc4eb2e99906ce9cffac3945e5"
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "eb9dc90574680bd31bba44f85c3102c3780294e3b43ea21d4ecb8f16ca92949a"
+    },
+    {
+      "path": "frontend/pnpm-lock.yaml",
+      "sha256": "0114b4b3e3c3b5c507f935b5dcdb831e9d80cf22be015337a68f55e1400e6de1"
+    },
+    {
+      "path": "frontend/pnpm-workspace.yaml",
+      "sha256": "7c4ae2b3467b839fe4aaee2ecb7d9663d2f22c600a0fa5eda231e055f6804723"
+    },
+    {
+      "path": "frontend/tools/contracts/package.json",
+      "sha256": "b2ab81458f01dab985358c4cb45d574d82c34651f6eb4cd59659bbedd5a19302"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "355ee90a9a5b52f7f38d8651a5bd8d8197b9ad9c1d14967366e2384ff2dfab7e"
+    },
+    {
+      "path": "protocols/public/manifest.json",
+      "sha256": "4b3136e9e05991eea473c37b15fd20c8edfd86d8e31cbe06eafea7839350b81a"
+    }
+  ]
+}

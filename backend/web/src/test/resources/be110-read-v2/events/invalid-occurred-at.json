@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "eventId": "e0000000-0000-4000-8000-000000000014",
+  "hostId": "11111111-1111-4111-8111-111111111111",
+  "workflowId": "33333333-3333-4333-8333-333333333333",
+  "workflowSeq": "14",
+  "causationId": "c0000000-0000-4000-8000-000000000014",
+  "occurredAt": "2026-11-07T10:00:01Z",
+  "type": "ENTITY_UPSERTED",
+  "entity": {
+    "kind": "PROFILE",
+    "value": {
+      "profileSnapshotId": "77777777-7777-4777-8777-777777777777",
+      "harness": "fixture",
+      "harnessVersion": "1",
+      "model": "fixture-model",
+      "acceptanceMode": "TOOL_ACK",
+      "facts": [
+        {
+          "field": "model",
+          "requested": "fixture-model",
+          "observed": "fixture-model",
+          "applied": "fixture-model",
+          "unknown": false,
+          "evidenceRefs": [
+            "evidence:fixture"
+          ]
+        }
+      ],
+      "capabilityEvidenceRefs": [
+        "evidence:fixture"
+      ]
+    }
+  }
+}

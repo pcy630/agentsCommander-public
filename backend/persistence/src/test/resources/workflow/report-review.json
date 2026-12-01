@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "commandId": "00000000-0000-4000-8000-000000000032",
+  "expectedEntityRevision": "1",
+  "type": "REPORT_REVIEW",
+  "payload": {
+    "reportId": "00000000-0000-4000-8000-000000000033",
+    "expectedReviewTaskRevision": "1",
+    "expectedReviewAttemptRevision": "1",
+    "expectedTargetTaskRevision": "2",
+    "expectedBindingGeneration": "3",
+    "review": {
+      "reviewTaskId": "00000000-0000-4000-8000-000000000025",
+      "reviewAttemptId": "00000000-0000-4000-8000-000000000026",
+      "reviewTargetTaskId": "00000000-0000-4000-8000-000000000011",
+      "resultId": "00000000-0000-4000-8000-000000000024",
+      "candidateRevision": "5",
+      "acceptanceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reviewerBindingId": "00000000-0000-4000-8000-000000000027",
+      "checks": [
+        {
+          "checkId": "00000000-0000-4000-8000-000000000035",
+          "name": "tests",
+          "required": true,
+          "status": "PASS",
+          "evidenceRef": "artifact:log",
+          "waiver": null
+        }
+      ],
+      "status": "PENDING",
+      "acceptanceDisposition": null,
+      "executionCloseout": "UNCONFIRMED",
+      "candidateIntegrity": "UNKNOWN",
+      "reviewerIdentity": "UNKNOWN"
+    }
+  }
+}

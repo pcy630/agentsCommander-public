@@ -1,0 +1,1912 @@
+:root {
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  font-size:14px;
+  font-synthesis:none;
+  --bg:#f7f7f8;
+  --surface:#ffffff;
+  --surface-muted:#fafafa;
+  --sidebar:#f4f4f5;
+  --line:#e6e6e9;
+  --line-strong:#d6d6db;
+  --text:#1b1b1f;
+  --muted:#6b6b73;
+  --faint:#9c9ca4;
+  --accent:#2563eb;
+  --accent-soft:#eef2ff;
+  --primary:#17171a;
+  --primary-hover:#2a2a30;
+  --soft:#f1f1f3;
+  --ok:#2f7d4f;
+  --warn:#b45309;
+  --danger:#c0362c;
+  --radius-sm:6px;
+  --radius-md:8px;
+  --radius-lg:12px;
+  --radius:var(--radius-md);
+  --shadow-1:0 1px 2px rgba(16,18,22,.06);
+  --shadow-pop:0 8px 24px rgba(16,18,22,.12)
+}
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0
+}
+/* Controls inherit the family but not the size: inheriting from a heading-less container used to render
+   every select at 16px inside a 13px page. */
+button,input,select,textarea {
+  font:inherit;
+  font-size:13px
+}
+button {
+  cursor:pointer;
+  color:inherit;
+  border:0;
+  background:transparent;
+  transition:background .15s,color .15s
+}
+button:hover {
+  background:var(--soft)
+}
+button:disabled {
+  cursor:not-allowed;
+  opacity:.45
+}
+button,select,input,textarea {
+  outline:none
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role="option"]:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px
+}
+svg {
+  flex-shrink:0
+}
+p {
+  line-height:1.7
+}
+small {
+  font-size:11px;
+  color:var(--muted)
+}
+pre {
+  margin:0;
+  font-family:"Cascadia Mono","Consolas",monospace
+}
+
+.conversation-workflow-entry {
+  padding: 0 12px;
+}
+.conversation-workflow-entry a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--accent);
+}
+
+/* Shell: projects | conversations | conversation [| changes] */
+.shell {
+  height:100dvh;
+  display:grid;
+  grid-template-columns:232px 264px minmax(0,1fr);
+  background:var(--surface)
+}
+.shell.with-changes {
+  grid-template-columns:232px 264px minmax(0,1fr) minmax(300px,26vw)
+}
+.rail {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  background:var(--sidebar);
+  border-right:1px solid var(--line);
+  padding:16px 12px 12px;
+  min-height:0
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.2px;
+  padding:0 4px
+}
+.brand-mark {
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  border-radius:var(--radius-md);
+  background:var(--primary);
+  color:#fff;
+  font-size:13px;
+  font-weight:600
+}
+.rail-projects {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px
+}
+.rail-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  letter-spacing:1px;
+  color:var(--muted);
+  text-transform:uppercase
+}
+.rail-projects ul {
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px
+}
+.rail-empty {
+  margin:0;
+  padding:6px 4px;
+  font-size:12px;
+  color:var(--muted)
+}
+.rail-project {
+  width:100%;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:8px 10px;
+  border-radius:var(--radius-md)
+}
+.rail-project span {
+  font-size:13px
+}
+.rail-project small {
+  font-size:10px;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.rail-project.selected {
+  background:var(--surface);
+  box-shadow:inset 0 0 0 1px var(--line)
+}
+.rail-logout {
+  text-align:left;
+  padding:7px 10px;
+  border-radius:var(--radius-md);
+  font-size:12px;
+  color:var(--muted)
+}
+.rail-toggle {
+  display:none
+}
+
+/* Add project */
+.add-project {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:10px
+}
+.add-project header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px
+}
+.add-project-body {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:10px
+}
+.add-project-body label {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:11px;
+  color:var(--muted)
+}
+.add-project-body input {
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:7px 8px;
+  font-size:12px;
+  background:#fff;
+  color:inherit
+}
+.add-project-note,.add-project-stage {
+  margin:0;
+  font-size:11px;
+  color:var(--muted);
+  word-break:break-all;
+  display:flex;
+  align-items:center;
+  gap:6px
+}
+.stage-dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--muted);
+  flex:none
+}
+.stage-dot.stage-cloning,.stage-dot.stage-cloned,.stage-dot.stage-requested {
+  background:var(--accent)
+}
+.stage-dot.stage-registered {
+  background:var(--ok)
+}
+.stage-dot.stage-failed {
+  background:var(--danger)
+}
+.form-error {
+  margin:6px 0 0;
+  font-size:11px;
+  color:var(--danger)
+}
+.import-failure {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:8px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--surface)
+}
+.import-failure code {
+  font-size:11px;
+  color:var(--danger)
+}
+
+/* Conversations */
+.conversation-list {
+  border-right:1px solid var(--line);
+  background:var(--surface-muted);
+  display:flex;
+  flex-direction:column;
+  min-height:0
+}
+.conversation-list header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 8px;
+  padding:16px 14px 10px
+}
+/* 标题右边的三个控件（Provider、新会话、回收站）自己是一组：窄屏时整组换行，不压缩图标点击区。 */
+.conversation-list-actions {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  margin-left:auto
+}
+.conversation-list-actions .menu {
+  min-width:0
+}
+.conversation-list-actions .menu-trigger {
+  min-width:0
+}
+.conversation-list h2 {
+  margin:0;
+  font-size:13px;
+  letter-spacing:.4px;
+  flex:none
+}
+.conversation-list ul {
+  list-style:none;
+  margin:0;
+  padding:0 8px 12px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:2px
+}
+/* 一行会话 = 主按钮 + 行内操作；主按钮占满剩余宽度，菜单按钮不被标题挤走。 */
+.conversation-row {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  min-width:0
+}
+.conversation-row .conversation-item {
+  flex:1;
+  min-width:0
+}
+.conversation-item {
+  width:100%;
+  text-align:left;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+  padding:9px 10px;
+  border-radius:var(--radius-md);
+  border-left:2px solid transparent
+}
+.conversation-item-main {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  flex:1
+}
+.conversation-item.selected {
+  background:var(--accent-soft);
+  border-left-color:var(--accent)
+}
+.conversation-title {
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.conversation-meta {
+  font-size:10px;
+  color:var(--muted)
+}
+/* 待审核红点：在会话行右侧，和“选中”的背景/左边框是两件事，读屏文本在 .visually-hidden 里。 */
+.conversation-review-dot {
+  flex:none;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--danger)
+}
+/* 行内操作只在悬停/聚焦/菜单打开时出现；触屏没有 hover，就一直显示。 */
+.conversation-row .menu-row {
+  opacity:0;
+  transition:opacity .12s
+}
+.conversation-row:hover .menu-row,.conversation-row:focus-within .menu-row {
+  opacity:1
+}
+/* 菜单 portal 到 body 之后，指针移进弹层就不再悬停会话行；只要菜单开着，按钮必须继续可见。 */
+.conversation-row:has(.menu-trigger.open) .menu-row {
+  opacity:1
+}
+@media (hover:none) {
+  .conversation-row .menu-row {
+    opacity:1
+  }
+}
+/* 回收站入口上的条数：只是提示有多少条被收起来了，不是第二个“选中”标记。 */
+.conversation-trash-entry {
+  position:relative
+}
+.conversation-trash-count {
+  position:absolute;
+  top:-2px;
+  right:-2px;
+  min-width:14px;
+  padding:0 3px;
+  border-radius:7px;
+  background:var(--muted);
+  color:var(--surface);
+  font-size:9px;
+  line-height:14px;
+  text-align:center
+}
+/* 只有读屏能读到的文本：红点、图标这类视觉提示的等价说法。 */
+.visually-hidden {
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0
+}
+/* 标题本身是按钮：桌面靠省略号，点开看全文；手机上这层弹层是唯一能读到完整名称的地方。 */
+.conversation-title-button {
+  display:block;
+  max-width:100%;
+  padding:0;
+  background:none;
+  color:inherit;
+  font:inherit;
+  text-align:left;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.conversation-title-button:hover {
+  background:none
+}
+/* 会话行下面的一行小动作，和主按钮是兄弟：点它不会切换会话。
+   桌面不显示：标题按钮的 title 属性已经能读全文，这一行只会改变行高；窄屏（抽屉/单栏）才需要。 */
+.conversation-peek {
+  display:none;
+  margin:-4px 10px 6px;
+  text-align:left
+}
+@media (max-width:1080px) {
+  .conversation-peek {
+    display:block
+  }
+}
+.conversation-empty {
+  margin:0;
+  padding:8px 16px;
+  font-size:12px;
+  color:var(--muted)
+}
+/* 列表/回收站的状态行：加载失败和“暂未更新”都要给一个重试入口，不能只剩一句空话。
+   加载中、失败、空态用三个不同的类：空态只能由“读到了、真的没有”产生。 */
+.conversation-stale,
+.conversation-list-error,
+.trash-error {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap
+}
+.conversation-stale,
+.conversation-sync {
+  margin:0;
+  padding:6px 16px;
+  font-size:11px;
+  color:var(--muted);
+  background:var(--surface);
+  border-bottom:1px solid var(--line)
+}
+.conversation-status,
+.conversation-list-error,
+.trash-status,
+.trash-error {
+  margin:0;
+  padding:8px 16px;
+  font-size:12px
+}
+.conversation-status,
+.trash-status {
+  color:var(--muted)
+}
+.conversation-list-error,
+.trash-error {
+  color:var(--danger)
+}
+
+/* Trash: 移走的会话，可恢复。 */
+.trash-dialog {
+  width:min(440px,calc(100vw - 24px));
+  max-height:min(80vh,640px);
+  display:flex;
+  flex-direction:column;
+  min-width:0
+}
+/* 顶部标题行带一个关闭入口：列表很长时，关掉面板不必先滚到底。 */
+.trash-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px
+}
+.trash-head h2 {
+  margin:0
+}
+.trash-list {
+  list-style:none;
+  margin:0;
+  padding:0;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0
+}
+.trash-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  min-width:0
+}
+.trash-item-body {
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  flex:1
+}
+/* 标题可以折行：回收站里最需要看清的就是“这是哪一条”。 */
+.trash-item-title {
+  font-size:13px;
+  overflow-wrap:anywhere
+}
+.trash-item-meta {
+  font-size:11px;
+  color:var(--muted)
+}
+.trash-restore {
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:4px
+}
+.trash-empty {
+  margin:0;
+  padding:10px 0;
+  font-size:12px;
+  color:var(--muted)
+}
+/* 恢复的结果就写在面板里：顶部一句结果，失败/未知写在目标行上。 */
+.trash-notice {
+  margin:0;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--surface-muted);
+  font-size:12px;
+  line-height:1.55;
+  color:var(--ok);
+  overflow-wrap:anywhere
+}
+.trash-item-state {
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere
+}
+.trash-item-state.failed {
+  color:var(--danger)
+}
+.trash-item-state.unknown {
+  color:var(--warn)
+}
+
+/* Conversation */
+.conversation {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  min-width:0;
+  background:var(--surface)
+}
+.conversation-header {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:12px 20px;
+  border-bottom:1px solid var(--line);
+  background:var(--surface)
+}
+.conversation-heading {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  min-width:0;
+  flex:1 1 180px
+}
+/* 已固定的模型可能在协议里是一长串 route：让芯片在可用宽度内收缩并换行，
+   而不是把标题、档位和“变更”入口挤出视口。原始 token 不改写、不截断。 */
+.conversation-header .menu {
+  min-width:0;
+  max-width:100%;
+  flex:0 1 auto
+}
+.conversation-header .menu-trigger {
+  min-width:0;
+  max-width:100%
+}
+.conversation-header .menu-value {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:left
+}
+.conversation-heading h1 {
+  margin:0;
+  font-size:14px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.conversation-sub {
+  font-size:11px;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.phase {
+  font-size:11px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:var(--soft);
+  color:var(--muted);
+  white-space:nowrap
+}
+.phase-running,.phase-waiting {
+  background:var(--accent-soft);
+  color:#2b5ba4
+}
+.phase-ended {
+  background:#e9eee9;
+  color:#3f6b4f
+}
+.conversation-empty-state {
+  margin:auto;
+  max-width:440px;
+  text-align:center;
+  padding:40px 24px
+}
+.conversation-empty-state h1 {
+  font-size:17px;
+  margin:0 0 8px
+}
+.conversation-empty-state p {
+  margin:0;
+  color:var(--muted);
+  font-size:12px
+}
+.timeline-loading {
+  margin:auto;
+  color:var(--muted);
+  font-size:12px
+}
+.error-banner {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 20px;
+  background:#fdf1f0;
+  border-bottom:1px solid #f3d7d4;
+  color:var(--danger);
+  font-size:12px
+}
+.error-banner span {
+  flex:1
+}
+/* The queue banner is a state, not a failure: a restart waits for a decision. */
+.queue-banner {
+  background:#f4f7fb;
+  border-bottom:1px solid #dde5ef;
+  color:#3d4653
+}
+.queue-banner .text-button[disabled] {
+  color:var(--muted);
+  cursor:default
+}
+.text-button.touch-target {
+  min-inline-size:44px;
+  min-block-size:44px;
+  flex-shrink:0
+}
+/* 一次成功操作的结果：和错误分开，不用 role="alert"，也不用危险色。 */
+.notice-banner {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 20px;
+  background:#f1f7f2;
+  border-bottom:1px solid #d9e8dd;
+  color:var(--ok);
+  font-size:12px
+}
+.notice-banner span {
+  flex:1;
+  overflow-wrap:anywhere
+}
+.text-button {
+  font-size:11px;
+  color:var(--accent);
+  padding:2px 4px;
+  border-radius:5px
+}
+.icon-button {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  border-radius:var(--radius-sm);
+  color:var(--muted)
+}
+.primary-button,.secondary-button {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  justify-content:center;
+  padding:8px 14px;
+  border-radius:var(--radius-md);
+  font-size:12px
+}
+.primary-button {
+  background:var(--primary);
+  color:#fff
+}
+.primary-button:hover {
+  background:var(--primary-hover)
+}
+.primary-button:disabled {
+  background:var(--line-strong);
+  color:#fff;
+  opacity:1
+}
+.danger-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px 14px;
+  border-radius:var(--radius-md);
+  font-size:12px;
+  background:var(--danger);
+  color:#fff
+}
+.danger-button:hover {
+  background:#a52c24
+}
+.secondary-button {
+  background:var(--soft);
+  color:#40454c
+}
+.segmented {
+  display:inline-flex;
+  background:var(--soft);
+  border-radius:var(--radius-md);
+  padding:2px
+}
+.segmented button {
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:11px;
+  color:var(--muted)
+}
+.segmented button.selected {
+  background:var(--surface);
+  color:inherit;
+  box-shadow:var(--shadow-1)
+}
+
+/* Composer */
+.composer-pending {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  padding:7px 10px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);
+  background:var(--surface-muted);
+  font-size:12px;
+  color:var(--text)
+}
+.composer-pending span {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.composer {
+  border-top:1px solid var(--line);
+  padding:12px 20px 16px;
+  background:var(--surface)
+}
+.composer textarea {
+  width:100%;
+  resize:vertical;
+  min-height:64px;
+  max-height:40vh;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:10px 12px;
+  font-size:13px;
+  line-height:1.6;
+  background:#fff;
+  color:inherit
+}
+.composer-bar {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:8px
+}
+.composer-mode {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  color:var(--muted);
+  min-width:0
+}
+.composer-hint {
+  font-size:11px;
+  color:var(--muted);
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+/*
+ * 为什么现在发不出去（不能发送的原因、执行器失效、审批模式不受支持）。
+ * `.composer-hint` 在 <=1080px 被隐藏，所以这类关键状态必须有自己的一行，且不受任何宽度规则折叠。
+ */
+.composer-blocked {
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  margin:8px 0 0;
+  padding:6px 10px;
+  border:1px solid #f3d7d4;
+  border-radius:var(--radius);
+  background:#fdf1f0;
+  color:var(--danger);
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere
+}
+.composer-blocked span {
+  flex:1;
+  min-width:0
+}
+.composer-blocked svg {
+  flex:0 0 auto;
+  margin-top:2px
+}
+
+/* The one mode note that must stay readable on phones too: it is a capability fact, not a hint. */
+.composer-mode-note {
+  font-size:11px;
+  color:var(--muted);
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+/* The phone drawer is transparent to the desktop grid: `display:contents` lets the rail and the
+   conversation list stay the shell's first two columns while sharing one subtree with the narrow layout. */
+.nav-drawer-overlay,.nav-drawer,.nav-drawer-body {
+  display:contents
+}
+.nav-drawer-scrim,.nav-drawer-header {
+  display:none
+}
+
+/* Narrow: the console keeps one pane and shows the others on demand */
+@media (max-width:1080px) {
+  .shell,.shell.with-changes {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .nav-drawer-overlay {
+    position:fixed;
+    inset:0;
+    z-index:40;
+    display:flex
+  }
+  .nav-drawer-overlay.is-closed {
+    display:none
+  }
+  /* 遮罩是按钮（点击关闭），要压住全局 button:hover 的浅灰底色。
+     桌面基线的 display:none 必须在这里显式恢复，否则遮罩不可见、点外侧也关不掉。 */
+  .nav-drawer-scrim,.nav-drawer-scrim:hover {
+    display:block;
+    position:absolute;
+    inset:0;
+    background:rgba(24,30,40,.36);
+    border:0;
+    padding:0
+  }
+  .nav-drawer {
+    position:relative;
+    width:min(92vw,360px);
+    max-width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    background:var(--surface);
+    box-shadow:0 18px 40px rgba(20,30,50,.22);
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom)
+  }
+  .nav-drawer-header {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line)
+  }
+  .nav-drawer-title {
+    flex:1;
+    min-width:0;
+    font-size:13px;
+    font-weight:600
+  }
+  .nav-drawer-header .icon-button {
+    width:44px;
+    height:44px
+  }
+  .nav-drawer-back {
+    margin-left:-6px;
+    padding:6px 10px;
+    border-radius:var(--radius-sm);
+    font-size:13px;
+    color:var(--accent)
+  }
+  .nav-drawer-body {
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden
+  }
+  .rail,.conversation-list {
+    position:static;
+    width:auto;
+    flex:1;
+    min-height:0;
+    display:flex;
+    box-shadow:none;
+    border-right:0
+  }
+  /* One level at a time: the drawer body only ever shows the project list or one project's conversations. */
+  .level-projects .conversation-list {
+    display:none
+  }
+  .level-conversations .rail {
+    display:none
+  }
+  .rail-toggle {
+    display:grid;
+    place-items:center;
+    position:fixed;
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    left:16px;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:var(--surface);
+    box-shadow:0 4px 14px rgba(20,30,50,.18);
+    z-index:30
+  }
+  .conversation {
+    padding-bottom:calc(64px + env(safe-area-inset-bottom))
+  }
+  .composer-hint {
+    display:none
+  }
+}
+
+/* Phones: the header stacks so the title keeps a full row instead of being squeezed by the chips. */
+@media (max-width:640px) {
+  .conversation-header {
+    flex-wrap:wrap;
+    row-gap:8px;
+    padding:10px 14px
+  }
+  .conversation-heading {
+    flex:1 1 100%
+  }
+  .conversation-heading h1 {
+    font-size:15px;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    line-height:1.35
+  }
+  .conversation-title-button {
+    text-align:left;
+    width:100%;
+    padding:0;
+    background:none;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip
+  }
+  .conversation-sub {
+    white-space:normal
+  }
+  .phase {
+    margin-left:auto
+  }
+  /* 模型与强度可以收缩换行；它们再长也不能把标题和正文挤出屏幕。 */
+  .conversation-header .menu {
+    min-width:0
+  }
+  .conversation-header .menu-chip .menu-trigger {
+    min-width:0;
+    height:auto;
+    padding:4px 6px;
+    flex-wrap:wrap;
+    text-align:left;
+    white-space:normal
+  }
+  .conversation-header .menu-chip .menu-value {
+    white-space:normal;
+    overflow-wrap:anywhere
+  }
+  .composer {
+    padding-left:14px;
+    padding-right:14px;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom))
+  }
+  .conversation-title {
+    white-space:normal;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden
+  }
+}
+
+/* 触摸目标：手指比鼠标粗，导航条目和关闭按钮不能只靠一行字的高度。菜单块已在上面定义，不重复。 */
+@media (pointer:coarse) {
+  .conversation-item,.rail-project,.nav-drawer-back {
+    min-height:44px
+  }
+  .icon-button {
+    min-width:36px;
+    min-height:36px
+  }
+}
+
+/* 手机上的点击区至少 44×44：图标视觉大小不变，只把可点范围撑开（交互设计 §1、§2）。 */
+@media (pointer:coarse),(max-width:640px) {
+  .conversation-list .icon-button {
+    width:44px;
+    height:44px
+  }
+  .conversation-row .menu-row .menu-trigger {
+    width:44px;
+    height:44px
+  }
+  /* 手机上菜单必须一直可见：没有 hover，也没有 hover 提示可依赖。 */
+  .conversation-row .menu-row {
+    opacity:1
+  }
+  .dialog-actions button,
+  .trash-restore {
+    min-height:44px
+  }
+  /* 标题行放不下时，操作组整体换到下一行；不压缩触控目标，也不横向滚动。 */
+  .conversation-list-actions {
+    flex:1 1 100%;
+    margin-left:0;
+    justify-content:flex-end
+  }
+}
+
+/* 触摸目标：粗指针或手机宽度下，导航开关、会话标题、完整标题都要有 44px 的可点高度。
+   peek 用自身 min-height/padding 撑开，不加大段外边距，列表仍然紧凑。 */
+@media (pointer:coarse),(max-width:640px) {
+  .conversation-header .menu-chip .menu-trigger,
+  .conversation-header .conversation-changes-toggle,
+  .composer-mode .menu-trigger,
+  .composer-bar > .primary-button,
+  .composer-bar > .secondary-button {
+    min-width:44px;
+    min-height:44px
+  }
+  .composer-bar {
+    flex-wrap:wrap
+  }
+  .composer-mode .menu {
+    min-width:0;
+    max-width:100%
+  }
+  .rail-toggle {
+    width:44px;
+    height:44px
+  }
+  .conversation-title-button {
+    min-height:44px;
+    padding-top:12px;
+    padding-bottom:12px
+  }
+  .conversation-peek {
+    display:block;
+    min-height:44px;
+    margin:0 10px 2px;
+    padding-top:12px;
+    padding-bottom:12px
+  }
+}
+
+/* Advanced drawer: reachable from the rail, never from the main flow. */
+.rail-advanced {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 10px;
+  border-radius:var(--radius-md);
+  font-size:12px;
+  color:var(--muted);
+  text-align:left
+}
+.advanced-overlay {
+  position:fixed;
+  inset:0;
+  background:rgba(24,30,40,.32);
+  display:flex;
+  justify-content:flex-end;
+  z-index:40
+}
+.advanced-panel {
+  width:min(520px,100%);
+  height:100%;
+  background:var(--surface);
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding:18px 20px 24px;
+  overflow:auto;
+  box-shadow:-10px 0 34px rgba(20,30,50,.2)
+}
+.advanced-panel > header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between
+}
+.advanced-panel h2 {
+  margin:0;
+  font-size:15px
+}
+.advanced-panel h3 {
+  margin:0 0 6px;
+  font-size:12px;
+  letter-spacing:.4px;
+  color:var(--muted)
+}
+.advanced-note {
+  margin:0;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.75
+}
+.advanced-note code {
+  background:var(--soft);
+  border-radius:4px;
+  padding:1px 4px;
+  font-size:11px
+}
+.advanced-providers {
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px
+}
+.advanced-providers li {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:2px 10px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-md)
+}
+.advanced-name {
+  font-size:12px
+}
+.advanced-meta {
+  grid-column:1 / -1;
+  font-size:11px;
+  color:var(--muted);
+  font-family:"Cascadia Mono","Consolas",monospace
+}
+/* 能力声明与探针事实：只读、可折叠，与注册清单位于同一条目里但不混为一句。 */
+.advanced-capabilities {
+  grid-column:1 / -1;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin-top:2px
+}
+.advanced-capabilities details > summary {
+  cursor:pointer;
+  font-size:11px;
+  color:var(--muted)
+}
+.advanced-capabilities ul,.advanced-diagnostics {
+  list-style:none;
+  margin:6px 0 0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px
+}
+.advanced-capabilities li {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px;
+  font-size:11px
+}
+.advanced-capabilities li code {
+  background:var(--soft);
+  border-radius:4px;
+  padding:1px 4px;
+  font-size:10px;
+  color:var(--muted)
+}
+.advanced-capability-name {
+  font-size:12px;
+  color:inherit
+}
+.advanced-support {
+  font-size:10px;
+  padding:0 6px;
+  border:1px solid var(--line);
+  border-radius:999px
+}
+.advanced-support-supported {
+  color:var(--ok)
+}
+.advanced-support-unsupported {
+  color:var(--danger)
+}
+.advanced-support-unverified {
+  color:var(--muted)
+}
+.advanced-diagnostics li {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  font-size:11px;
+  overflow-wrap:anywhere
+}
+.advanced-command {
+  margin:0;
+  padding:9px 11px;
+  border-radius:var(--radius-md);
+  background:#f5f6f8;
+  border:1px solid var(--line);
+  font-size:11px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  word-break:break-all
+}
+.history-panel {
+  width:min(620px,100%);
+  height:100%;
+  background:var(--surface);
+  border-left:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:18px 20px;
+  overflow:auto
+}
+.history-panel header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between
+}
+.history-panel h2 {
+  margin:0;
+  font-size:14px
+}
+.history-note {
+  margin:2px 0 0;
+  font-size:11px;
+  color:var(--muted)
+}
+.history-list {
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px
+}
+.history-list li {
+  border-left:2px solid var(--line);
+  padding:2px 0 2px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:3px
+}
+.history-list li[data-role="user"] {
+  border-left-color:var(--accent)
+}
+.history-role {
+  font-size:10px;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:var(--muted)
+}
+.history-ordinal {
+  font-size:10px;
+  color:#b8bcc4
+}
+.history-body {
+  white-space:pre-wrap;
+  word-break:break-word;
+  font-family:inherit;
+  font-size:12px;
+  line-height:1.7
+}
+.history-panel footer {
+  margin-top:auto;
+  padding-top:8px
+}
+
+/* Popup menu: one component for every choice the console offers (provider, mode, model, project row). */
+.menu {
+  position:relative;
+  display:inline-flex
+}
+.menu-trigger {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:30px;
+  padding:0 8px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  color:var(--text);
+  font-size:13px;
+  max-width:100%
+}
+.menu-trigger:hover {
+  background:var(--soft)
+}
+.menu-trigger.open {
+  border-color:var(--text)
+}
+.menu-trigger.empty .menu-value {
+  color:var(--muted)
+}
+.menu-label {
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.2px
+}
+.menu-value {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.menu-trigger svg {
+  color:var(--faint)
+}
+.menu-chip .menu-trigger {
+  height:26px;
+  padding:0 6px;
+  border-color:transparent;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px
+}
+.menu-chip .menu-trigger:hover,.menu-chip .menu-trigger.open {
+  background:var(--soft);
+  color:var(--text)
+}
+.menu-row .menu-trigger {
+  width:24px;
+  height:24px;
+  padding:0;
+  justify-content:center;
+  border-color:transparent;
+  background:transparent;
+  color:var(--muted)
+}
+.menu-row .menu-trigger:hover,.menu-row .menu-trigger.open {
+  background:var(--soft);
+  color:var(--text)
+}
+.menu-popup {
+  position:fixed;
+  z-index:60;
+  min-width:min(230px,calc(100vw - 16px));
+  max-width:calc(100vw - 16px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:6px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-pop)
+}
+/* 焦点在弹层容器上（键盘监听挂在那里）：高亮由 .menu-item.active 表达，容器本身不画外框。 */
+.menu-popup:focus {
+  outline:none
+}
+.menu-group + .menu-group {
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px solid var(--line)
+}
+.menu-group-name {
+  margin:4px 8px 6px;
+  font-size:11px;
+  letter-spacing:.4px;
+  color:var(--faint)
+}
+.menu-item {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 8px;
+  border-radius:var(--radius-sm);
+  text-align:left
+}
+.menu-item.active {
+  background:var(--soft)
+}
+.menu-item.selected .menu-item-label {
+  font-weight:600
+}
+.menu-item.selected svg {
+  color:var(--accent)
+}
+.menu-item-body {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  flex:1;
+  min-width:0
+}
+.menu-item-label {
+  font-size:13px;
+  white-space:normal;
+  overflow-wrap:anywhere
+}
+.menu-item-body small {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5;
+  white-space:normal
+}
+.menu-item-hint {
+  font-size:11px;
+  color:var(--faint);
+  font-family:"Cascadia Mono","Consolas",monospace
+}
+.menu-footer {
+  margin:6px 8px 4px;
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6
+}
+.menu-empty {
+  margin:8px;
+  font-size:12px;
+  color:var(--muted)
+}
+/* 触摸目标：手指比鼠标粗，30px 的触发器在手机上太窄，条目之间也容易点错。 */
+@media (pointer:coarse) {
+  .menu-trigger {
+    min-height:32px
+  }
+  .menu-item {
+    min-height:44px
+  }
+}
+
+/* The one destructive confirmation. */
+.dialog-overlay {
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:rgba(24,30,40,.32);
+  z-index:60
+}
+.dialog {
+  width:min(420px,100%);
+  max-height:100%;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:20px;
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-pop)
+}
+.dialog h2 {
+  margin:0;
+  font-size:15px
+}
+.dialog-body {
+  margin:0;
+  font-size:12px;
+  line-height:1.7;
+  color:var(--muted);
+  /* 长标题、URL 和错误信息都要能在框内断行，不能把弹层撑出屏幕。 */
+  overflow-wrap:anywhere
+}
+/* 完整标题：长名字要换行并可滚动，不能把弹层撑出屏幕。 */
+.title-peek-body {
+  margin:0;
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  max-height:40vh;
+  overflow:auto
+}
+.dialog-confirm-text {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:11px;
+  color:var(--muted)
+}
+.dialog-confirm-text code {
+  color:var(--text)
+}
+.dialog-confirm-text input {
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  padding:7px 9px;
+  font-size:13px;
+  background:var(--surface);
+  color:var(--text)
+}
+.dialog-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:4px
+}
+
+/* The diagnostics card: numbers the operator reads, not a dashboard. */
+.metric-card {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-md)
+}
+.metric-head {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px
+}
+.metric-head h3 {
+  margin:0
+}
+.metric-sampled {
+  font-size:11px;
+  color:var(--muted)
+}
+.metric-sampled.stale {
+  color:var(--warn)
+}
+.metric-row {
+  display:grid;
+  grid-template-columns:52px minmax(60px,1fr) 44px;
+  align-items:center;
+  gap:4px 8px
+}
+.metric-label {
+  font-size:12px;
+  color:var(--text);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.metric-value {
+  font-size:12px;
+  text-align:right;
+  color:var(--text);
+  font-variant-numeric:tabular-nums
+}
+.metric-detail {
+  grid-column:2 / -1;
+  font-size:11px;
+  color:var(--muted)
+}
+.meter {
+  width:100%;
+  height:6px;
+  display:block
+}
+.meter-track {
+  fill:var(--soft)
+}
+.meter-fill.tone-ok {
+  fill:var(--ok)
+}
+.meter-fill.tone-warn {
+  fill:var(--warn)
+}
+.meter-fill.tone-danger {
+  fill:var(--danger)
+}
+.meter-unknown {
+  font-size:11px;
+  color:var(--faint);
+  height:auto
+}
+.metric-note,.metric-error {
+  margin:0;
+  font-size:11px;
+  line-height:1.6;
+  color:var(--muted)
+}
+.metric-error {
+  color:var(--danger)
+}
+.metric-note code {
+  background:var(--soft);
+  border-radius:4px;
+  padding:1px 4px
+}
+
+/* The register form's own field shapes (the Menu is shared, the label column is not). */
+.add-project-field {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:11px;
+  color:var(--muted)
+}
+.add-project-check {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  color:var(--muted)
+}
+
+/* A project row: the button, plus the row menu that only appears on hover or focus. */
+.rail-project-row {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:2px
+}
+.rail-project-row .rail-project {
+  flex:1;
+  min-width:0
+}
+.rail-project-row .menu-row {
+  opacity:0;
+  transition:opacity .12s
+}
+.rail-project-row:hover .menu-row,.rail-project-row:focus-within .menu-row {
+  opacity:1
+}
+/* 菜单 portal 到 body 之后，指针移进弹层就不再悬停项目行；只要菜单开着，按钮必须继续可见。 */
+.rail-project-row:has(.menu-trigger.open) .menu-row {
+  opacity:1
+}
+@media (hover:none) {
+  .rail-project-row .menu-row {
+    opacity:1
+  }
+}
+
+/* Attachments */
+/* 输入框的拖放区：只有拖到框上时才描边，平时不多一层边框。 */
+.composer-input {
+  border-radius:var(--radius)
+}
+.composer-input.drag-over {
+  outline:2px dashed var(--accent);
+  outline-offset:2px
+}
+.composer-attach {
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted)
+}
+.composer-attach:hover:not(:disabled) {
+  border-color:var(--line-strong);
+  color:var(--text)
+}
+.composer-attach:disabled {
+  opacity:.45;
+  cursor:not-allowed
+}
+/* The tray wraps and scrolls instead of growing without bound: the send bar must stay on screen. */
+.attachment-tray {
+  list-style:none;
+  margin:8px 0 0;
+  padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  max-height:34vh;
+  overflow-y:auto;
+  overflow-x:hidden
+}
+.attachment-card {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  max-width:100%;
+  flex:0 1 auto;
+  padding:6px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  background:var(--surface-muted)
+}
+.attachment-card.failed {
+  border-color:var(--danger)
+}
+/* 已冻结进待确认消息的卡片：虚线边和一行说明，控件由组件收起，放弃那条消息后恢复。 */
+.attachment-card.locked {
+  border-style:dashed
+}
+.attachment-locked {
+  font-size:10px;
+  color:var(--muted)
+}
+/* 一条只给读屏的状态线：卡片上的百分比每跳一次都朗读会把附件区变得没法用。 */
+.attachment-status {
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  padding:0;
+  border:0;
+  overflow:hidden;
+  clip:rect(0 0 0 0);
+  white-space:nowrap
+}
+.attachment-thumb {
+  flex:none;
+  width:36px;
+  height:36px;
+  border-radius:var(--radius-sm);
+  object-fit:cover;
+  background:var(--soft)
+}
+.attachment-thumb.placeholder {
+  display:grid;
+  place-items:center;
+  color:var(--faint)
+}
+.attachment-body {
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  flex:1 1 9rem;
+  min-width:0
+}
+.attachment-name {
+  font-size:12px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden
+}
+.attachment-meta {
+  font-size:10px;
+  color:var(--muted)
+}
+.attachment-card.failed .attachment-meta {
+  color:var(--danger)
+}
+.attachment-progress {
+  display:block;
+  height:3px;
+  border-radius:2px;
+  background:var(--line);
+  overflow:hidden
+}
+.attachment-progress > span {
+  display:block;
+  height:100%;
+  background:var(--accent);
+  transition:width .15s linear
+}
+/* 44px：手指按得准，键盘用户也看得见焦点。 */
+.attachment-remove {
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:var(--radius-sm);
+  color:var(--muted)
+}
+.attachment-remove:hover {
+  background:var(--soft);
+  color:var(--text)
+}
+.attachment-retry {
+  flex:none
+}
+/* 已发出的消息：图片给缩略图，其他文件给“下载”。 */
+.message-attachments {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:2px
+}
+.message-attachment {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  max-width:100%;
+  padding:4px 8px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  color:inherit;
+  font-size:11px;
+  text-decoration:none
+}
+.message-attachment:hover {
+  border-color:var(--line-strong)
+}
+.message-attachment.image {
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  padding:4px
+}
+.message-attachment.image img {
+  display:block;
+  width:120px;
+  height:120px;
+  object-fit:cover;
+  border-radius:var(--radius-sm)
+}
+.message-attachment-name {
+  min-width:0;
+  max-width:14rem;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.message-attachment small {
+  color:var(--muted)
+}
+.message-attachment-action {
+  color:var(--accent)
+}
+/* Narrow screens: one card per row, and no element may push the page horizontally at 320px. */
+@media (max-width:640px) {
+  .attachment-card {
+    flex:1 1 100%
+  }
+  .composer-attach {
+    width:44px;
+    height:44px
+  }
+  /* 手指按得准：视觉上还是小字按钮，命中区域至少 44×44。 */
+  .attachment-retry {
+    min-width:44px;
+    min-height:44px;
+    padding:0 10px;
+    display:inline-grid;
+    place-items:center
+  }
+  .message-attachment.image img {
+    width:96px;
+    height:96px
+  }
+  .message-attachment-name {
+    max-width:none
+  }
+}

@@ -1,0 +1,619 @@
+/* The conversation timeline: what was said, what was asked, and the folded process behind it. */
+.timeline-shell {
+  position:relative;
+  flex:1;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column
+}
+.timeline {
+  flex:1;
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  padding:22px 24px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:22px
+}
+/* The latest/question entry lives in its own row above the composer, never over the last readable lines.
+   The row is always present so showing or hiding the button cannot move the reader's anchor. */
+.timeline-actions {
+  flex:none;
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 12px;
+  box-sizing:border-box
+}
+.turn {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px
+}
+.timeline-latest {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:40px;
+  max-width:100%;
+  padding:6px 14px;
+  border:1px solid var(--line-strong);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:12px;
+  box-shadow:0 2px 8px rgba(20, 30, 50, .10);
+  white-space:normal;
+  text-align:center
+}
+.timeline-latest:hover {
+  background:var(--soft)
+}
+.timeline-latest:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px
+}
+.timeline-empty {
+  margin:auto;
+  max-width:420px;
+  text-align:center;
+  color:var(--muted)
+}
+.timeline-empty h2 {
+  margin:0 0 6px;
+  font-size:15px;
+  color:#303337
+}
+.timeline-empty p {
+  margin:0;
+  font-size:12px
+}
+.timeline-entry {
+  min-width:0;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:10px
+}
+.bubble {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  max-width:min(760px,100%);
+  padding:10px 14px;
+  border-radius:12px;
+  background:#f6f7f9;
+  position:relative
+}
+.bubble.user {
+  align-self:flex-end;
+  background:var(--accent-soft)
+}
+.bubble.agent {
+  align-self:flex-start;
+  background:var(--surface);
+  border:1px solid var(--line)
+}
+.bubble.system {
+  align-self:center;
+  background:transparent;
+  border:1px dashed var(--line);
+  color:var(--muted);
+  font-size:12px
+}
+.bubble-role {
+  font-size:10px;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:var(--muted)
+}
+.bubble-evidence {
+  margin-left:6px;
+  letter-spacing:0;
+  text-transform:none;
+  color:#8a8f97
+}
+.bubble-body {
+  min-width:0;
+  max-width:100%;
+  font-family:inherit;
+  font-size:13px;
+  line-height:1.72
+}
+.bubble-time {
+  font-size:10px;
+  color:var(--muted);
+  align-self:flex-end
+}
+.bubble.streaming {
+  border-style:dashed
+}
+
+/* A saved message can carry native segments. Commentary is the agent's explanation, not the answer; a
+   partial answer may still grow and is never dressed up as final. */
+.bubble.phased {
+  gap:10px
+}
+.bubble-segment {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px
+}
+.bubble-segment-label {
+  font-size:10px;
+  letter-spacing:.4px;
+  color:var(--muted)
+}
+.bubble-segment.phase-commentary .bubble-body {
+  font-size:12px;
+  color:var(--muted)
+}
+.bubble-segment.phase-partial_answer .bubble-body {
+  font-size:13px
+}
+.bubble.incomplete {
+  border-color:var(--warn)
+}
+
+/* The public explanation stays in the main timeline until the turn has an explicit final answer. */
+.work-notes {
+  min-width:0;
+  max-width:min(760px, 100%);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding-left:10px;
+  border-left:2px solid var(--line)
+}
+.work-note {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  color:var(--muted);
+  font-size:12px
+}
+.work-note-label {
+  font-size:10px;
+  letter-spacing:.4px;
+  color:var(--muted)
+}
+
+/* An ending is a fact about the turn and stays outside the fold. */
+.turn-status {
+  margin:0;
+  max-width:min(760px, 100%);
+  padding:6px 10px;
+  border-left:3px solid var(--line-strong);
+  background:var(--soft);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55;
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0
+}
+.turn-status.warn {
+  border-left-color:var(--warn);
+  color:var(--text)
+}
+.turn-status.danger {
+  border-left-color:var(--danger);
+  color:var(--danger)
+}
+.stream-caret {
+  width:7px;
+  height:14px;
+  background:var(--accent);
+  border-radius:1px;
+  animation:caret 1.1s steps(2,end) infinite
+}
+@keyframes caret {
+  50% {
+    opacity:0
+  }
+}
+.run-hint {
+  margin:0;
+  font-size:11px;
+  color:var(--muted);
+  padding-left:2px
+}
+
+/* A question the CLI asked is part of the conversation, so it renders in the flow — in the page's own
+   colours. The card was the only component that carried its own palette; a warm panel among cold greys
+   read as a different product, and a state dot is all the emphasis a waiting question needs. */
+.decision-card {
+  min-width:0;
+  width:100%;
+  flex-shrink:0;
+  overflow-wrap:anywhere;
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  max-width:min(760px,100%)
+}
+.decision-card header {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px
+}
+.decision-kind {
+  font-size:11px;
+  letter-spacing:.4px;
+  color:var(--muted)
+}
+.decision-state {
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  color:var(--muted)
+}
+.decision-card[data-state="QUEUED"] .decision-state::before {
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--warn)
+}
+.decision-question {
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  font-size:13px;
+  white-space:pre-wrap
+}
+.decision-options {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  max-width:100%;
+  gap:8px
+}
+.decision-option {
+  display:flex;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  text-align:left;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  flex-direction:column;
+  gap:2px;
+  align-items:flex-start;
+  min-height:30px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:5px 12px;
+  font-size:13px;
+  justify-content:center
+}
+.decision-option small {
+  font-size:12px;
+  line-height:1.55
+}
+.decision-option-label,
+.decision-option-description {
+  min-width:0;
+  max-width:100%
+}
+.decision-option:hover {
+  background:var(--soft)
+}
+/* A form is one request: every question in its native order, one submit for the whole thing. */
+.decision-form {
+  min-width:0;
+  max-width:100%;
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:14px
+}
+.decision-field {
+  min-width:0;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:6px
+}
+.decision-field-heading {
+  min-width:0;
+  max-width:100%;
+  display:flex;
+  align-items:baseline;
+  gap:6px
+}
+.decision-index {
+  flex-shrink:0;
+  font-size:11px;
+  min-width:16px;
+  height:16px;
+  line-height:16px;
+  text-align:center;
+  border-radius:4px;
+  border:1px solid var(--line-strong);
+  color:var(--muted)
+}
+.decision-header {
+  min-width:0;
+  white-space:pre-wrap;
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.3px
+}
+.decision-option.selected {
+  border-color:var(--accent);
+  /* 选中除了底色还有一层内描边：不靠颜色单独表达，也不因加粗边框让布局跳 1px。 */
+  box-shadow:inset 0 0 0 1px var(--accent);
+  background:var(--accent-soft);
+  font-weight:600
+}
+/* 键盘可见焦点：选项是一整块可点区域，Tab 进来必须看得出停在哪。 */
+.decision-option:focus-visible,
+.decision-text:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px
+}
+/* 手机上选项至少 44px 高：整项都可选，不需要只点文字。 */
+@media (pointer:coarse),(max-width:640px) {
+  .decision-option {
+    min-height:44px
+  }
+  /* 提交/重新核对也是主操作：触控目标同样至少 44px（只限这张卡，不放大整站按钮）。 */
+  .decision-actions .primary-button,
+  .decision-actions .text-button {
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center
+  }
+}
+.decision-option:disabled {
+  /* 禁用仍然要读得清：用较淡的底和描边表示不可选，不用极低透明度把文字一起洗掉。 */
+  opacity:.75
+}
+.decision-answer-text {
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  line-height:1.55
+}
+/* 受理后的文本答案只读展示：保留原文空格与换行，长文自然换行不横溢。 */
+.decision-text {
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  padding:7px 9px;
+  font-size:13px;
+  font-family:inherit;
+  resize:vertical;
+  background:var(--surface);
+  color:inherit
+}
+.decision-text:disabled {
+  opacity:.6
+}
+.decision-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px
+}
+.decision-hint,
+.decision-note {
+  font-size:11px;
+  color:var(--muted)
+}
+.decision-note {
+  color:var(--danger)
+}
+.decision-closed {
+  margin:0;
+  font-size:12px;
+  color:var(--danger)
+}
+
+/* The process is folded: it explains the answer, it is not the answer. */
+.process {
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fbfbfa;
+  font-size:12px;
+  max-width:min(760px,100%)
+}
+.process summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:8px 12px;
+  cursor:pointer;
+  color:var(--muted);
+  list-style:none
+}
+.process summary::-webkit-details-marker {
+  display:none
+}
+.process summary:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:-2px
+}
+.process-dot {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#b8bcc4
+}
+.process-dot.live {
+  background:var(--accent);
+  animation:pulse 1.6s ease-in-out infinite
+}
+@keyframes pulse {
+  50% {
+    opacity:.35
+  }
+}
+.process-notes {
+  padding:0 12px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  color:var(--muted)
+}
+.process-note {
+  font-size:12px
+}
+/* No inner vertical scroll: expanding a process grows the timeline, as the design requires. */
+.process-entries {
+  list-style:none;
+  margin:0;
+  padding:0 12px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px
+}
+.process-entries li {
+  display:grid;
+  grid-template-columns:64px minmax(80px,auto) auto 1fr;
+  gap:8px;
+  align-items:baseline;
+  min-width:0
+}
+.process-entries li[data-kind="event"] {
+  grid-template-columns:64px minmax(80px,auto) 1fr
+}
+.process-time {
+  color:var(--muted);
+  font-variant-numeric:tabular-nums
+}
+.process-label {
+  color:#40454c
+}
+.process-status {
+  font-size:11px;
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:1px 8px;
+  white-space:nowrap
+}
+.process-status.status-started {
+  border-color:var(--accent);
+  color:var(--accent)
+}
+.process-status.status-failed {
+  border-color:var(--danger);
+  color:var(--danger)
+}
+.process-status.status-declined {
+  border-color:var(--warn);
+  color:var(--warn)
+}
+.process-detail {
+  color:var(--muted);
+  overflow-wrap:anywhere
+}
+.process-output {
+  border-top:1px solid var(--line);
+  padding:8px 12px;
+  max-height:220px;
+  overflow:auto;
+  white-space:pre-wrap;
+  color:#4a4f57;
+  font-size:11px
+}
+.process-load,
+.process-failed button {
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  padding:8px 12px;
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  color:var(--accent);
+  font-size:12px
+}
+.process-load:hover,
+.process-failed button:hover {
+  background:var(--soft)
+}
+.process-load:focus-visible,
+.process-failed button:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px
+}
+.process-loading,
+.process-failed {
+  margin:0;
+  font-size:12px;
+  color:var(--muted)
+}
+.process-failed {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px
+}
+@media (max-width:480px) {
+  .timeline {
+    padding:16px 12px 12px
+  }
+  .process-entries li,
+  .process-entries li[data-kind="event"] {
+    grid-template-columns:minmax(0,1fr) auto
+  }
+  .process-time {
+    grid-column:1 / -1;
+    font-size:11px
+  }
+  .process-detail {
+    grid-column:1 / -1
+  }
+}
+.answered-decisions {
+  font-size:11px;
+  color:var(--muted)
+}
+.answered-decisions summary {
+  cursor:pointer
+}
+.answered-decisions ul {
+  list-style:none;
+  margin:6px 0 0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px
+}
+.answered-decisions li {
+  min-width:0;
+  overflow-wrap:anywhere;
+  display:flex;
+  gap:10px;
+  justify-content:space-between
+}

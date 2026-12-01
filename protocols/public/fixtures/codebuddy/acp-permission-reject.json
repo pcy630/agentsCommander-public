@@ -1,0 +1,69 @@
+{
+  "frames": [
+    {
+      "direction": "agent->client",
+      "message": {
+        "params": {
+          "sessionId": "demo-acp-session",
+          "options": [
+            {
+              "kind": "allow_always",
+              "name": "Always allow",
+              "optionId": "allow_always"
+            },
+            {
+              "kind": "allow_once",
+              "name": "Allow",
+              "optionId": "allow"
+            },
+            {
+              "kind": "reject_once",
+              "name": "Reject",
+              "optionId": "reject"
+            }
+          ],
+          "toolCall": {
+            "toolCallId": "demo-command",
+            "rawInput": {
+              "command": "echo DEMO-PERMISSION"
+            },
+            "_meta": {
+              "codebuddy.ai/toolName": "Bash"
+            }
+          }
+        },
+        "options": [
+          "allow_always",
+          "allow",
+          "reject"
+        ]
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 701,
+        "result": {
+          "outcome": {
+            "outcome": "selected",
+            "optionId": "reject"
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "stopReason": "cancelled",
+          "_meta": {
+            "codebuddy.ai/outcome": "PERMISSION_DENIED"
+          }
+        }
+      }
+    }
+  ]
+}

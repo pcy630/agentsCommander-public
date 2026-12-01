@@ -1,0 +1,97 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "synthetic-session-0004",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Synthetic request; no real conversation is contained in this fixture."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "synthetic-session-0004",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "messageId": "synthetic-message-0001",
+            "content": {
+              "type": "text",
+              "text": "synthetic answer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "result": {
+          "stopReason": "end_turn"
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "synthetic-session-0004",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "Second synthetic request that is refused by the synthetic agent."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "error": {
+          "code": -32603,
+          "message": "synthetic agent failure"
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/cancel",
+        "params": {
+          "sessionId": "synthetic-session-0004"
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "result": {
+          "stopReason": "cancelled"
+        }
+      }
+    }
+  ]
+}

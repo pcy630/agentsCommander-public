@@ -1,0 +1,154 @@
+# Release pipeline for the container distribution.
+#
+# Nothing here publishes. R11 prepares and *proves* the pipeline; pushing an image and cutting a
+# public release is R13, after the acceptance evidence exists. A tag build therefore stops at a
+# local image digest, a verified install package and a report, and the artifact is uploaded so the
+# exact bytes can be inspected before anyone is allowed to publish them.
+#
+# Two properties this file must keep:
+#   * a pull request never reads a secret. `public-verify.yml` holds the PR path and contains no
+#     `secrets.` reference; `ops/docker/test_workflows.py` fails if that changes.
+#   * the image is built from the checked-out commit only. There is no `--build-arg` carrying a
+#     token and no private registry login.
+name: Container release preparation
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version tag to build (for example 0.1.0)
+        required: true
+        default: 0.1.0
+  push:
+    tags: [ 'v*' ]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.6@sha256:885953109528ad3dfc90362b1a6f50a78620b5315be19f187753d267e484dc5b
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_only_postgres_admin
+          POSTGRES_DB: agentsmaster
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d agentsmaster"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Build the release image
+        run: |
+          set -euo pipefail
+          docker build -f ops/docker/Dockerfile -t agentscommander:ci --progress=plain .
+          docker image inspect --format '{{.Id}}' agentscommander:ci | tee image-id.txt
+      - name: The image contains no credentials, build cache or private tree
+        run: |
+          set -euo pipefail
+          # The entrypoint execs the JVM for anything that is not one of its one-shot commands, so
+          # `docker run image test -e path` starts Spring Boot instead of running test(1) -- which is
+          # exactly what the first CI run of this file did. Every probe below therefore states its
+          # own entrypoint.
+          in_image() { docker run --rm --entrypoint sh agentscommander:ci -c "$1"; }
+          for forbidden in /root/.aws /etc/agentsmaster/install.properties /var/lib/agentsmaster/projects/.secret \
+                           /build /opt/agentsmaster/backend /opt/agentsmaster/.git; do
+            if in_image "test -e $forbidden"; then
+              echo "forbidden path present in the image: $forbidden" >&2
+              exit 1
+            fi
+          done
+          in_image 'test -f /opt/agentsmaster/app/app.jar'
+          in_image 'test -f /opt/agentsmaster/web/index.html'
+          in_image 'test -f /opt/agentsmaster/runtime/run_helper.py'
+          docker run --rm --entrypoint node agentscommander:ci --version
+          # npm's own dependency tree is not shipped; the two agent CLIs must still answer without it.
+          in_image 'test ! -e /usr/local/lib/node_modules/npm'
+          in_image 'test ! -e /usr/local/bin/npm'
+          in_image '/opt/cli/node_modules/.bin/codex --version'
+          in_image '/opt/cli/node_modules/.bin/codebuddy --version'
+      - name: Install stage against a real database
+        env:
+          PGPASSWORD: ci_only_postgres_admin
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/install"
+          # The two mount points the stage writes into, and config/evidence, which has to exist
+          # before it runs. The stage chowns its own output to uid 10001 when it runs as root, so it
+          # runs as uid 0 here; an operator creates the directories at 0700 for 10001 and runs it as
+          # that identity instead. Either way the directory ends up 0700 owned by 10001.
+          mkdir -p "$work/config/evidence" "$work/data"
+          # install-init takes only `--root`; the mount points and the AGENTSMASTER_DB_* variables are
+          # its inputs, exactly as the compose `init` stage supplies them.
+          docker run --rm --network host --user 0 --entrypoint python3 \
+            -v "$work/config:/etc/agentsmaster" \
+            -v "$work/data:/var/lib/agentsmaster" \
+            -e AGENTSMASTER_DB_URL=jdbc:postgresql://127.0.0.1:5432/agentsmaster \
+            -e AGENTSMASTER_DB_USERNAME=postgres \
+            -e AGENTSMASTER_DB_SCHEMA=am \
+            -e AGENTSMASTER_DB_PASSWORD="$PGPASSWORD" \
+            agentscommander:ci /opt/agentsmaster/bin/install-init.py --root /
+          # The artifacts are 0600 owned by 10001, so the check reads them from inside the image.
+          docker run --rm --user 0 -v "$work/config:/etc/agentsmaster" --entrypoint sh \
+            agentscommander:ci \
+            -c 'test -f /etc/agentsmaster/install.properties && test -f /etc/agentsmaster/install.marker'
+          schema_version=$(python3 -c 'import json, pathlib; print(json.loads(pathlib.Path("contracts/release-contract.json").read_bytes())["expectedSchemaVersion"])')
+          docker run --rm --network host --user 0 --entrypoint python3 \
+            -v "$work/config:/etc/agentsmaster" \
+            agentscommander:ci /opt/agentsmaster/bin/migrate.py \
+            --db-config /etc/agentsmaster/db.properties --expected-from 0 --expected-to "$schema_version" 2>&1 | tee migrate.log
+          grep -Fx "MIGRATION_MIGRATE_OK schema=am from=0 to=$schema_version" migrate.log
+      - name: Operator tool unit tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s ops/docker/host -p 'test_*.py'
+          python3 -m unittest discover -s ops/docker/install -p 'test_*.py'
+          python3 -m unittest discover -s ops/docker -p 'test_*.py'
+      - name: Record the digest and the OS package inventory
+        run: |
+          set -euo pipefail
+          docker image inspect --format '{{json .RepoDigests}}' agentscommander:ci > repo-digests.json || true
+          docker run --rm --entrypoint sh agentscommander:ci -c 'dpkg-query -W' > image-packages.txt
+          sha256sum image-packages.txt >> SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: image-report
+          path: |
+            image-id.txt
+            repo-digests.json
+            image-packages.txt
+            SHA256SUMS
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Assemble and verify the install package
+        env:
+          REQUESTED_VERSION: ${{ github.event.inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${REQUESTED_VERSION:-$REF_NAME}"
+          version="${version#v}"
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 ops/docker/package_installer.py build --repo . --out "$RUNNER_TEMP/out" \
+            --version "$version" --image "agentscommander:$version" | tee build.json
+          package="$(python3 -c 'import json,sys; print(json.load(open("build.json"))["package"])')"
+          python3 ops/docker/package_installer.py verify --package "$package" | tee verify.json
+          tar -C "$RUNNER_TEMP/out" -czf "$RUNNER_TEMP/agentscommander-${version}-install.tar.gz" \
+            "$(basename "$package")"
+          sha256sum "$RUNNER_TEMP/agentscommander-${version}-install.tar.gz" | tee package.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: install-package
+          path: |
+            ${{ runner.temp }}/agentscommander-*-install.tar.gz
+            package.sha256
+            build.json
+            verify.json
+  isolation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: The pull-request path holds no secret reference
+        run: python3 -m unittest ops.docker.test_workflows -v || python3 ops/docker/test_workflows.py -v

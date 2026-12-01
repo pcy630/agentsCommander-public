@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "consumer": {
+    "name": "Codex",
+    "version": "0.162.1",
+    "sourceCommit": "092d3acd6bec3e3a14bdc7e7a2810ab628ab759d",
+    "lockUrl": "https://raw.githubusercontent.com/openai/codex/092d3acd6bec3e3a14bdc7e7a2810ab628ab759d/codex-rs/Cargo.lock"
+  },
+  "scope": "Permission text for the pinned Ratatui source family; optional backend entries do not assert they are built into every native binary. Not a complete image SBOM.",
+  "notices": [
+    {
+      "path": "docs/third-party/codex/ratatui-LICENSE",
+      "license": "MIT",
+      "bytes": 1132,
+      "sha256": "50eb43e8d742c9c61a9391e42b2184fce54dbd1893a1bb1c85b8c9ee217ab1f5",
+      "upstreamUrl": "https://raw.githubusercontent.com/ratatui/ratatui/e665c36cb14752a61cd777fbd06dbef8474f2add/LICENSE",
+      "upstreamCommit": "e665c36cb14752a61cd777fbd06dbef8474f2add",
+      "lockedPackages": [
+        {
+          "name": "ratatui",
+          "version": "0.30.2"
+        },
+        {
+          "name": "ratatui-core",
+          "version": "0.1.2"
+        },
+        {
+          "name": "ratatui-crossterm",
+          "version": "0.1.2"
+        },
+        {
+          "name": "ratatui-termina",
+          "version": "0.1.0"
+        },
+        {
+          "name": "ratatui-termion",
+          "version": "0.1.2"
+        },
+        {
+          "name": "ratatui-termwiz",
+          "version": "0.1.2"
+        },
+        {
+          "name": "ratatui-widgets",
+          "version": "0.3.2"
+        }
+      ]
+    },
+    {
+      "path": "docs/third-party/codex/ratatui-macros-LICENSE",
+      "license": "MIT",
+      "bytes": 1107,
+      "sha256": "e43659b17e780ed7dab2636dd9e0d6ca272faad9d116b575e25e346b0b0206e3",
+      "upstreamUrl": "https://raw.githubusercontent.com/ratatui/ratatui/e665c36cb14752a61cd777fbd06dbef8474f2add/ratatui-macros/LICENSE",
+      "upstreamCommit": "e665c36cb14752a61cd777fbd06dbef8474f2add",
+      "lockedPackages": [
+        {
+          "name": "ratatui-macros",
+          "version": "0.7.2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$comment": [
+    "Base-image pins for ops/docker/Dockerfile (R5).",
+    "",
+    "`digest` and `reference` are intentionally null: a digest must be the one the registry actually",
+    "serves for the release platform, so this file is filled by the release pipeline (R11) that can",
+    "resolve it, never typed in by hand. A fabricated digest turns a build into a mismatch instead of",
+    "a provenance proof.",
+    "",
+    "Until then `docker build` uses the Dockerfile's tag defaults. To build from a resolved lock,",
+    "pass each `reference` as its build argument:",
+    "",
+    "  docker build -f ops/docker/Dockerfile \\",
+    "    --build-arg BASE_RUNTIME=\"<BASE_RUNTIME reference>\" \\",
+    "    --build-arg BASE_MAVEN=\"<BASE_MAVEN reference>\" \\",
+    "    --build-arg BASE_NODE=\"<BASE_NODE reference>\" \\",
+    "    -t agentscommander:<version> ."
+  ],
+  "schema": 1,
+  "platform": "linux/amd64",
+  "resolved_by": null,
+  "resolved_at": null,
+  "images": [
+    {
+      "stage": "runtime",
+      "arg": "BASE_RUNTIME",
+      "tag": "eclipse-temurin:21-jre-noble",
+      "purpose": "JRE 21 runtime (no JDK) for the application and the PID1 JVM",
+      "digest": null,
+      "reference": null,
+      "resolve": "docker buildx imagetools inspect eclipse-temurin:21-jre-noble --format '{{json .Manifest.Digest}}'"
+    },
+    {
+      "stage": "backend",
+      "arg": "BASE_MAVEN",
+      "tag": "maven:3.9-eclipse-temurin-21",
+      "purpose": "Maven + JDK 21 backend build; must satisfy the pom enforcer floor [3.9.16,4)",
+      "digest": null,
+      "reference": null,
+      "resolve": "docker buildx imagetools inspect maven:3.9-eclipse-temurin-21 --format '{{json .Manifest.Digest}}'"
+    },
+    {
+      "stage": "frontend",
+      "arg": "BASE_NODE",
+      "tag": "node:24.14.0-bookworm-slim",
+      "purpose": "pnpm frontend build; also the source of /usr/local/bin/node and the node the pinned agent CLIs are installed against (npm stays in the build stages)",
+      "digest": null,
+      "reference": null,
+      "resolve": "docker buildx imagetools inspect node:24.14.0-bookworm-slim --format '{{json .Manifest.Digest}}'"
+    }
+  ],
+  "non_image_pins": [
+    {
+      "what": "pnpm",
+      "version": "12.10.1",
+      "source": "frontend/package.json packageManager, activated via corepack in the frontend stage",
+      "build_arg": "PNPM_VERSION"
+    },
+    {
+      "what": "agent CLIs",
+      "version": "@openai/codex 0.162.1 (+ 0.162.1-linux-x64), @tencent-ai/codebuddy-code 2.164.0, @deepseek-ai/dsh 0.2.1-rc.5",
+      "source": "ops/docker/probe/cli_compat/pins.json (npm tarball URLs with sha256 and npm integrity, plus the DSH dependency closure pinned by version and integrity)",
+      "build_arg": null,
+      "note": "The DSH entry also pins the exact @deepseek-ai/dsh-acp and @agentclientprotocol/sdk versions the ACP profile resolves through; `install_cli.py` refuses a tree that does not match. Node base is the build arg above."
+    },
+    {
+      "what": "postgres schema head",
+      "version": "58",
+      "source": "backend/persistence/src/main/resources/db/migration, consumed as AGENTSMASTER_RELEASE_EXPECTED_SCHEMA_VERSION",
+      "build_arg": null
+    }
+  ]
+}

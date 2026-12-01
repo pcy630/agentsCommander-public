@@ -1,0 +1,127 @@
+{
+  "promptResponseId": "<prompt>",
+  "frames": [
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "session-parity",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "content": {
+            "type": "text",
+            "text": "private reasoning must not be published"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "session-parity",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "Hel"
+          },
+          "messageId": "message-1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "session-parity",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "lo"
+          },
+          "messageId": "message-1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "session-parity",
+        "update": {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "call-1",
+          "status": "in_progress",
+          "title": "shell"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "session-parity",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call-1",
+          "status": "completed",
+          "title": "shell"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": "server-1",
+      "method": "session/request_permission",
+      "params": {
+        "sessionId": "session-parity",
+        "toolCall": {
+          "toolCallId": "call-1"
+        },
+        "options": [
+          {
+            "optionId": "allow-once",
+            "name": "Allow once",
+            "kind": "allow_once"
+          },
+          {
+            "optionId": "reject-once",
+            "name": "Reject once",
+            "kind": "reject_once"
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "session-parity",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "ok"
+          },
+          "messageId": "message-1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_vendor/unknown",
+      "params": {
+        "note": "an unknown notification is diagnostics, never a signal"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": "<prompt>",
+      "result": {
+        "stopReason": "end_turn"
+      }
+    }
+  ]
+}

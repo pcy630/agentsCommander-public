@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentsmaster.local/contracts/events/v1.schema.json",
+  "title": "EventEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "seq": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 19,
+      "description": "Unsigned decimal representation of the signed 64-bit event cursor. Never a JSON number."
+    },
+    "runtimeId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "runtimeEpoch": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "format": "int64"
+    },
+    "sessionId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "taskId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "sourceType": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {}
+  },
+  "required": [
+    "eventId",
+    "seq",
+    "runtimeId",
+    "runtimeEpoch",
+    "sessionId",
+    "taskId",
+    "type",
+    "occurredAt",
+    "schemaVersion",
+    "sourceType",
+    "payload"
+  ]
+}

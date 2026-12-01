@@ -1,0 +1,249 @@
+{
+  "manifest_version": 1,
+  "copyright": "Copyright 2026 cyPeng",
+  "license": "Apache-2.0",
+  "providers": [
+    {
+      "id": "codex",
+      "version": "0.162.1",
+      "references": [
+        "https://github.com/openai/codex/tree/092d3acd6bec3e3a14bdc7e7a2810ab628ab759d/codex-rs/app-server-protocol"
+      ]
+    },
+    {
+      "id": "codebuddy",
+      "version": "2.164.0",
+      "references": [
+        "https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.164.0.tgz"
+      ]
+    },
+    {
+      "id": "acp",
+      "version": "1.4.0",
+      "references": [
+        "https://registry.npmjs.org/@agentclientprotocol/sdk/-/sdk-1.4.0.tgz",
+        "https://agentclientprotocol.com/protocol/overview"
+      ]
+    },
+    {
+      "id": "dsh",
+      "version": "0.2.1-rc.5",
+      "references": [
+        "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.2.1-rc.5.tgz",
+        "https://registry.npmjs.org/@deepseek-ai/dsh-acp/-/dsh-acp-0.2.1-rc.5.tgz"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-cancel.json",
+      "sha256": "686951ca0b9de53b3eb862913cdd8f91746268aa531b2529a42241319c22cb66",
+      "bytes": 891,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic in-flight cancellation notification without an ID or acknowledgement, followed by cancelled prompt completion."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-command.json",
+      "sha256": "bd581bc2b423c2b94f4364c6e567d9e4bd1e2f0d8c0546a72f4c9b5ca3334eaf",
+      "bytes": 2856,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic command lifecycle: one start, one status-less argument/result update suppressed, two public chunks and successful terminal."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-container-auth-error.json",
+      "sha256": "06334dee2beea4b741923cc3cef0139e87c64fb3516798d8681c0fc21bd03ac9",
+      "bytes": 577,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic authentication-required JSON-RPC error: transport failure must not become a successful session or output."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-initialize.json",
+      "sha256": "f82f30ef7eea509b3fe1ae49f34a45bec68ab20c114a7e9598e3c77ae9eb8dca",
+      "bytes": 1255,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic initialize exchange: exact client capabilities, session loading and four opaque authentication method IDs; no credentials."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-multiturn.json",
+      "sha256": "6630a231c2d4818a18c4d9e782e50c41f9e7f4795c05929ef6b3f792884d986f",
+      "bytes": 1325,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic two successful prompt turns sharing exactly one fictitious native session, with distinct request IDs."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-permission-allow.json",
+      "sha256": "a9f7e3c333713f7f5c8ef651ab0543176d36475272f19bfb6cdf1135710e9613",
+      "bytes": 1213,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic normalized permission request and exact selected reply; opaque option IDs differ from their ACP kinds and are consumed only once."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-permission-reject.json",
+      "sha256": "d72de06815315c9c0cb01242f8f120a08fb388d637f66f506a599d9c965f9ddf",
+      "bytes": 1502,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic normalized permission request and exact selected reply; denial is a failed permission_denied outcome, distinct from user cancellation."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-session-load.json",
+      "sha256": "10fff810e7effadc88439ecb8c56aee20d5675a67b3a530c44ff7101441bf3e4",
+      "bytes": 3864,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic restored session: history metadata and user text are suppressed; model catalogue and follow-up request/result retain order."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-session-new.json",
+      "sha256": "eb163b825a71b9ae1417d30b7176474abfc5f5b63d1944a64ce961b27ee3169b",
+      "bytes": 4448,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic new-session exchange with two fictitious models, mode/model/sandbox switches and a non-output config update."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-session-prompt.json",
+      "sha256": "f1693961af3c6293808e2f2a60e6f6d11ba530563028ad4314e862ca7a1d5a0a",
+      "bytes": 1112,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic single text chunk and successful prompt result; repeated delivery must remain observable."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codebuddy/acp-tool-call.json",
+      "sha256": "f6fb94b3f6ca52acbc324ab92c18b17ee44b2231f033cfbf306d9476e48557a8",
+      "bytes": 3475,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic write lifecycle: private argument/path/body updates and checkpoint are suppressed while one tool activity and public chunk survive."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/dsh/acp-initialize.json",
+      "sha256": "0334308a03543fd39b91f97e60c52d099b0167b43435b849965d05e1de805ac4",
+      "bytes": 1250,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic initialize exchange as the AgentsMaster client sends it: clientInfo agentsMaster/0.1.0 (the identifier this console's DSH adapter uses; only the JSON-RPC id is masked by a replayer), protocol 1, and an agent that reports its own bridge version 0.0.1 with session close/list/resume and no image, audio or elicitation capability."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/dsh/acp-permission.json",
+      "sha256": "e2baadb0b032d20caa41d8d9a7041b5dfa16a01eeb40006d0d0a2957421bf3b5",
+      "bytes": 1842,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic permission round trip: a typed numeric request id 0 carrying only a toolCallId, associated with the previously observed tool summary, opaque option ids that differ from their kinds, and one selected answer."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/dsh/acp-session-new.json",
+      "sha256": "5aab81c4442077a6e114634edc47e70e0ac4841bb6f8fda30ff026965f7b5dbf",
+      "bytes": 4093,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic new session with a grouped model select whose leaf values are opaque route tokens (a repeated model name under two groups must not be merged) and an empty-string effort token that a full config replacement then echoes."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/dsh/acp-session-resume.json",
+      "sha256": "fb277dea199fa0d0c342751aa9b5cc00fb14b92121ce58d30bb6533229254288",
+      "bytes": 2025,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic resume whose receipt carries configuration only and no sessionId, followed by the native close that answers an empty object."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/dsh/acp-terminal.json",
+      "sha256": "f9e96db9fe649aa49ed707e40789075331f972ad62944c0cdad96a03444360ed",
+      "bytes": 2131,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "Synthetic terminal shapes: a text chunk completed with end_turn, a prompt answered by a JSON-RPC error, and a cancelled stop reason after a cancel notification; end_turn alone is not success."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codex/public-stream.jsonl",
+      "sha256": "155039d219aeea04ea1f5ed994e056706f02bbfe06f84f2d24242ec5b6098ae3",
+      "bytes": 498,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "First-party synthetic four-notification contract: suppress reasoning and unknown payload; publish answer and completion in order."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/codex/request-user-input.json",
+      "sha256": "12ac266f2077f959401f6b47d2fec3395df44fa8cf1fef8c940241e9d3cfcbc7",
+      "bytes": 1119,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "First-party synthetic two-question contract: native question references, canonical answer and exact nested response object; no copied schema."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/parity/acp-turn.json",
+      "sha256": "5ada5f262ab3f7b7cc7da9fa1cadd52fa33ec395b8829e03d6926a6df0aeb92d",
+      "bytes": 2848,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "First-party synthetic parity arc: thought suppression, text, start/end tool activity, approval, unknown notification and correlated completion."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/parity/codex-turn.json",
+      "sha256": "af723e2569f92520fe914f901a9b40ceb780a42c1d641fe12fb2a06c36a689aa",
+      "bytes": 2202,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "First-party synthetic parity arc matching ACP signals with native thread/turn/item identities and numeric approval reference."
+      }
+    },
+    {
+      "path": "protocols/public/fixtures/parity/expected-sequence.json",
+      "sha256": "d9177ae05f191f4aa7189835d23b7d4855dcb3db0e64b388407c17eb91b34ed7",
+      "bytes": 350,
+      "provenance": {
+        "kind": "first-party-synthetic",
+        "author": "cyPeng",
+        "purpose": "First-party hand-authored shared eight-signal sequence, clean EOF and approval semantics used by both driver suites and echo contract."
+      }
+    }
+  ]
+}

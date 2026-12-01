@@ -1,0 +1,145 @@
+/* The login card. It is the first screen anyone sees, and before this file it had no rules at all: the
+   product mark, the heading and the form sat at browser defaults. Tokens come from layout.css. */
+.login-screen {
+  min-height:100vh;
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:var(--bg)
+}
+.login-card {
+  width:360px;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:24px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-pop)
+}
+.login-brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:15px;
+  font-weight:600;
+  color:var(--text)
+}
+.login-brand-mark {
+  width:32px;
+  height:32px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  background:var(--primary);
+  color:var(--surface);
+  font-size:15px;
+  font-weight:600;
+  line-height:1;
+  border-radius:var(--radius-md)
+}
+.login-title {
+  margin:0;
+  font-size:18px;
+  font-weight:600;
+  color:var(--text)
+}
+.login-sub {
+  margin:0;
+  font-size:12px;
+  color:var(--muted)
+}
+.login-form {
+  display:flex;
+  flex-direction:column;
+  gap:12px
+}
+.login-field {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font-size:12px;
+  color:var(--muted)
+}
+/* min-width:0 keeps a long value from widening the fixed-width card and pushing the submit button
+   sideways on narrow screens. */
+.login-field input {
+  width:100%;
+  min-width:0;
+  height:38px;
+  padding:0 10px;
+  font-size:13px;
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm)
+}
+.login-field input:focus {
+  border-color:var(--accent)
+}
+.login-checkbox {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  color:var(--muted);
+  cursor:pointer
+}
+.login-checkbox input {
+  width:14px;
+  height:14px;
+  margin:0;
+  flex:none;
+  accent-color:var(--primary)
+}
+.login-submit {
+  width:100%;
+  height:38px;
+  font-size:13px;
+  font-weight:500;
+  color:var(--surface);
+  background:var(--primary);
+  border-radius:var(--radius-sm)
+}
+.login-submit:hover:not(:disabled) {
+  background:var(--primary-hover)
+}
+/* layout.css fades a disabled button and paints its hover background --soft; neither reads as a filled
+   primary button, so the disabled state is drawn explicitly. */
+.login-submit:disabled,
+.login-submit:disabled:hover {
+  background:var(--line-strong);
+  color:var(--surface);
+  opacity:1
+}
+.login-note {
+  margin:0;
+  font-size:11px;
+  line-height:1.6;
+  color:var(--faint)
+}
+.setup-card {width:400px}
+.setup-card .login-sub {line-height:1.6}
+.setup-card h1:focus {outline:none}
+.setup-qr {display:flex;justify-content:center;min-width:0}
+.setup-qr img {display:block;max-width:100%;height:auto;border-radius:var(--radius-sm)}
+.setup-secret {display:block;overflow-wrap:anywhere;user-select:all;color:var(--text);font-size:12px}
+.setup-codes {list-style:none;margin:0;padding:12px;display:grid;gap:7px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:12px;user-select:text;overflow-wrap:anywhere}
+.setup-actions {display:flex;gap:8px;flex-wrap:wrap}
+.setup-actions button {flex:1;min-height:38px;padding:6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm)}
+.setup-card .login-checkbox {align-items:flex-start;line-height:1.5}
+.setup-card .login-checkbox input {margin-top:2px}
+.setup-card .form-error {overflow-wrap:anywhere}
+/* 390px phones: the card takes the width and the gutters shrink, so nothing overflows. */
+@media (max-width:420px) {
+  .login-screen {
+    padding:16px
+  }
+  .login-card {
+    width:100%;
+    padding:20px
+  }
+}

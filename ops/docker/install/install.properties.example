@@ -1,0 +1,32 @@
+# Template only. The real file is /etc/agentsmaster/install.properties (mode 0600, owner 10001),
+# written by `install-init.py`, never edited by hand and never part of the image.
+#
+# Exactly these 13 keys are allowed: ContainerInstallation.load() compares the property-name set for
+# equality and refuses an extra or a missing key (INSTALL_CONFIG_KEYS_INVALID). The first five are
+# the install identity; the installer also writes the same five, byte for byte, into
+# /etc/agentsmaster/install.marker, and a mismatch is refused (INSTALL_MARKER_MISMATCH).
+#
+# Shapes: *.id matches [A-Za-z0-9][A-Za-z0-9_.:-]{0,511};
+#         restore.epoch and install.operation are 64 lowercase hex characters;
+#         every path is absolute and normalised.
+
+installation.id=INSTALLATION-ID-PLACEHOLDER-0000000000000000
+deployment.id=DEPLOYMENT-ID-PLACEHOLDER-0000000000000000
+storage.id=STORAGE-ID-PLACEHOLDER-0000000000000000000
+restore.epoch=00000000000000000000000000000000000000000000000000000000000000RE
+install.operation=00000000000000000000000000000000000000000000000000000000000000IN
+
+# The independently provisioned marker that proves the block above was not edited in place.
+install.marker=/etc/agentsmaster/install.marker
+# Ed25519 public key written by the host (R4). The installer prepares the path, never the key;
+# an absent public key is a valid UNBOUND installation.
+trust.public-key=/etc/agentsmaster/trust-public.pem
+# Read-only signed evidence delivered by the host ledger.
+evidence.root=/etc/agentsmaster/evidence
+# PID1's immutable per-incarnation record; the entrypoint removes the previous file before each start.
+live.identity=/var/lib/agentsmaster/live/live.json
+# The R2 helper: `python3 -I <script>` with one private state and socket directory per run.
+helper.executable=/usr/bin/python3
+helper.script=/opt/agentsmaster/runtime/run_helper.py
+helper.state-root=/var/lib/agentsmaster/helper-state
+helper.socket-root=/var/lib/agentsmaster/helper-sockets

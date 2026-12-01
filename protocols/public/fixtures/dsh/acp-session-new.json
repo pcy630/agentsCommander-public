@@ -1,0 +1,143 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "session/new",
+        "params": {
+          "cwd": "/synthetic/workspace",
+          "mcpServers": []
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "sessionId": "synthetic-session-0001",
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "[\"synthetic-provider-one\",\"synthetic-model-alpha\"]",
+              "options": [
+                {
+                  "group": "synthetic-provider-one",
+                  "name": "Synthetic provider one",
+                  "options": [
+                    {
+                      "value": "[\"synthetic-provider-one\",\"synthetic-model-alpha\"]",
+                      "name": "synthetic-model-alpha"
+                    },
+                    {
+                      "value": "[\"synthetic-provider-one\",\"synthetic-model-beta\"]",
+                      "name": "synthetic-model-beta"
+                    }
+                  ]
+                },
+                {
+                  "group": "synthetic-provider-two",
+                  "name": "Synthetic provider two",
+                  "options": [
+                    {
+                      "value": "[\"synthetic-provider-two\",\"synthetic-model-alpha\"]",
+                      "name": "synthetic-model-alpha"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reasoning_effort",
+              "name": "Reasoning effort",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "high",
+              "options": [
+                {
+                  "value": "",
+                  "name": "Provider default",
+                  "description": "Synthetic empty-string token: this provider reports a default for the current model."
+                },
+                {
+                  "value": "low",
+                  "name": "Low"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "session/set_config_option",
+        "params": {
+          "sessionId": "synthetic-session-0001",
+          "configId": "reasoning_effort",
+          "value": ""
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "[\"synthetic-provider-one\",\"synthetic-model-alpha\"]",
+              "options": [
+                {
+                  "group": "synthetic-provider-one",
+                  "name": "Synthetic provider one",
+                  "options": [
+                    {
+                      "value": "[\"synthetic-provider-one\",\"synthetic-model-alpha\"]",
+                      "name": "synthetic-model-alpha"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reasoning_effort",
+              "name": "Reasoning effort",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "",
+              "options": [
+                {
+                  "value": "",
+                  "name": "Provider default"
+                },
+                {
+                  "value": "high",
+                  "name": "High"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

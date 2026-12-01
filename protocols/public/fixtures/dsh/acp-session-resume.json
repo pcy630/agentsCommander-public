@@ -1,0 +1,83 @@
+{
+  "frames": [
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "session/resume",
+        "params": {
+          "sessionId": "synthetic-session-0002",
+          "cwd": "/synthetic/workspace",
+          "mcpServers": []
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "[\"synthetic-provider-one\",\"synthetic-model-beta\"]",
+              "options": [
+                {
+                  "group": "synthetic-provider-one",
+                  "name": "Synthetic provider one",
+                  "options": [
+                    {
+                      "value": "[\"synthetic-provider-one\",\"synthetic-model-beta\"]",
+                      "name": "synthetic-model-beta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reasoning_effort",
+              "name": "Reasoning effort",
+              "category": "thought_level",
+              "type": "select",
+              "currentValue": "high",
+              "options": [
+                {
+                  "value": "high",
+                  "name": "High"
+                },
+                {
+                  "value": "max",
+                  "name": "Max"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "session/close",
+        "params": {
+          "sessionId": "synthetic-session-0002"
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {}
+      }
+    }
+  ]
+}

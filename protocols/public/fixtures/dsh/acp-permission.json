@@ -1,0 +1,76 @@
+{
+  "frames": [
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "synthetic-session-0003",
+          "update": {
+            "sessionUpdate": "tool_call",
+            "toolCallId": "synthetic-tool-0001",
+            "title": "synthetic_safe_tool",
+            "kind": "execute",
+            "status": "in_progress"
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "method": "session/request_permission",
+        "params": {
+          "sessionId": "synthetic-session-0003",
+          "toolCall": {
+            "toolCallId": "synthetic-tool-0001"
+          },
+          "options": [
+            {
+              "optionId": "synthetic-option-allow-4",
+              "name": "Allow once",
+              "kind": "allow_once"
+            },
+            {
+              "optionId": "synthetic-option-reject-4",
+              "name": "Reject",
+              "kind": "reject_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "client->agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "result": {
+          "outcome": {
+            "outcome": "selected",
+            "optionId": "synthetic-option-allow-4"
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "synthetic-session-0003",
+          "update": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "synthetic-tool-0001",
+            "title": "synthetic_safe_tool",
+            "status": "completed"
+          }
+        }
+      }
+    }
+  ]
+}

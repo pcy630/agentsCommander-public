@@ -1,0 +1,53 @@
+# Build context for ops/docker/Dockerfile, which is the REPOSITORY ROOT.
+#
+# Docker only reads a .dockerignore at the root of the context, so this file is the one that applies.
+# ops/docker/.dockerignore carries the same rules for readers who look next to the Dockerfile.
+#
+# Two jobs:
+#   1. no secret or credential material can reach a layer (`*.pem`, `*.key`, `.env*`, `envInfo/`);
+#   2. no developer state, build output or private working tree inflates the context or the image
+#      (`.git`, `.local/`, `.superpowers/`, docs/superpowers, `**/target`, `**/node_modules`).
+
+.git
+.gitignore
+.github/
+.gitattributes
+
+# Local and private material.
+.local/
+.superpowers/
+docs/superpowers/
+scratch/
+envInfo/
+.workbuddy/
+test-results/
+playwright-report/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/
+
+# Credentials and keys: never part of an image, whatever they are for. Both the top-level and the
+# nested form are listed because a bare `*.pem` only matches at the root of the context.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+
+# Build output and caches.
+**/target/
+**/node_modules/
+frontend/dist/
+**/__pycache__/
+**/*.pyc
+*.log
+**/*.log

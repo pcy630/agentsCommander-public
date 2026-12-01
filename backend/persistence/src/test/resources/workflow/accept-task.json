@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "commandId": "00000000-0000-4000-8000-000000000028",
+  "expectedEntityRevision": "1",
+  "type": "ACCEPT_TASK",
+  "payload": {
+    "reportId": "00000000-0000-4000-8000-000000000029",
+    "expectedTaskRevision": "1",
+    "expectedAttemptRevision": "1",
+    "expectedBindingGeneration": "2",
+    "acceptedAssignment": {
+      "messageId": "00000000-0000-4000-8000-000000000010",
+      "messageRevision": "1",
+      "taskId": "00000000-0000-4000-8000-000000000011",
+      "attemptId": "00000000-0000-4000-8000-000000000012",
+      "contractRevision": "1",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bindingGeneration": "2"
+    }
+  }
+}

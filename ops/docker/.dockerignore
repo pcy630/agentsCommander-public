@@ -1,0 +1,45 @@
+# Same rules as the repository-root .dockerignore, kept here so the exclusion list is readable next
+# to the Dockerfile. Docker ignores this file: only the .dockerignore at the root of the build
+# context is read, and this Dockerfile's context is the repository root.
+#
+# If you change one of these files, change the other: a rule that exists only here has no effect.
+
+.git
+.gitignore
+.github/
+.gitattributes
+
+.local/
+.superpowers/
+docs/superpowers/
+scratch/
+envInfo/
+.workbuddy/
+test-results/
+playwright-report/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/
+
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+
+**/target/
+**/node_modules/
+frontend/dist/
+**/__pycache__/
+**/*.pyc
+*.log
+**/*.log

@@ -1,0 +1,141 @@
+{
+  "frames": [
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "tool_call",
+            "toolCallId": "demo-write",
+            "title": "Write",
+            "kind": "other",
+            "status": "in_progress",
+            "input": {},
+            "rawInput": {},
+            "_meta": {
+              "codebuddy.ai/toolName": "Write"
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "demo-write",
+            "rawInput": {
+              "file_path": "/demo/workspace/proof"
+            },
+            "content": [
+              {
+                "type": "content",
+                "content": {
+                  "type": "text",
+                  "text": "/demo/workspace/proof"
+                }
+              }
+            ],
+            "_meta": {
+              "codebuddy.ai/toolName": "Write"
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "demo-write",
+            "rawInput": {
+              "file_path": "/demo/workspace/proof.txt",
+              "content": "CX-file-demo"
+            },
+            "content": [
+              {
+                "type": "content",
+                "content": {
+                  "type": "text",
+                  "text": "CX-file-demo"
+                }
+              }
+            ],
+            "_meta": {
+              "codebuddy.ai/toolName": "Write"
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "_codebuddy.ai/checkpoint",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "event": "created",
+          "checkpoint": {
+            "id": "demo-checkpoint",
+            "createdAt": 1700000000000,
+            "fileChanges": {
+              "files": [
+                {
+                  "uri": "/demo/workspace/proof.txt",
+                  "changeType": "created"
+                }
+              ],
+              "totalAdditions": 0,
+              "totalDeletions": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "demo-acp-session",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "D"
+            },
+            "messageId": "demo-message"
+          }
+        }
+      }
+    },
+    {
+      "direction": "agent->client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "demo-request",
+        "result": {
+          "stopReason": "end_turn",
+          "_meta": {
+            "codebuddy.ai/outcome": "SUCCESS"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Include only for the two one-shot installer services.
+x-installer-descriptor: &installer_descriptor
+  type: bind
+  source: ${AGENTSMASTER_INSTALLER_DESCRIPTOR_DIR:?set the private one-shot descriptor directory}
+  target: /run/agentsmaster-install
+  read_only: true
+  bind:
+    create_host_path: false
+services:
+  migrate:
+    command: ["--db-config", "/run/agentsmaster-install/db.properties"]
+    volumes: [*installer_descriptor]
+  install-record:
+    command: ["--container-install-init", "--db-config", "/run/agentsmaster-install/db.properties", "--install-config", "/etc/agentsmaster/install.properties"]
+    volumes: [*installer_descriptor]

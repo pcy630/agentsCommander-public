@@ -1,0 +1,16 @@
+{
+  "input": {
+    "executable": "codex",
+    "arguments": [
+      "exec",
+      "h\u00e9llo"
+    ],
+    "working_directory": "/srv/work",
+    "environment_overrides": {
+      "Z": "2",
+      "A": "1"
+    }
+  },
+  "encoded_hex": "6167656e74736d61737465722d6c61756e63682d737065632d76310a00000005636f6465780000000200000004657865630000000668c3a96c6c6f000000092f7372762f776f726b0000000200000001410000000131000000015a0000000132",
+  "sha256": "cbfcb75f39acc3eae03fd20e3abd8a1527d3a565d46f98075de6ecd14a68fd2c"
+}

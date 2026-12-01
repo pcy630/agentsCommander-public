@@ -1,0 +1,237 @@
+# Agents Master -- one installation on one host (R6).
+#
+# The install directory this file is copied into is fixed; the two mounts below are the only places
+# the application reads configuration from and writes state to:
+#
+#   <install-dir>/compose.yaml   this file (from ops/docker/compose.yaml)
+#   <install-dir>/gateway/       the gateway build context (Dockerfile + nginx.conf)
+#   <install-dir>/.env           operator values; see ops/docker/.env.example
+#   <install-dir>/config/        -> /etc/agentsmaster          (0700, uid/gid 10001)
+#   <install-dir>/data/          -> /var/lib/agentsmaster      (0700, uid/gid 10001)
+#   <install-dir>/db/            -> PostgreSQL data directory  (chowned to the postgres image user)
+#
+# The host ledger and the Ed25519 signing key are NOT part of this directory: they live in
+# /srv/agentsmaster-host and no container ever mounts them. The app only reads the public half
+# (config/trust-public.pem) and the signed evidence (config/evidence), because `config/` is mounted
+# read-only below. Nothing the app writes lives there: PID1's live identity is data/live/live.json.
+#
+# No named volumes on purpose: every byte of product state is in a directory an operator (and the
+# R8 backup/restore tools) can see, tar and diff. `docker compose down -v` drops the containers and
+# any anonymous volume the engine created for an image-declared mount point that a bind mount here
+# does not cover -- PostgreSQL declares /var/lib/postgresql while ./db covers only its data
+# subdirectory -- but it never touches ./config, ./data or ./db themselves. `restart: "no"`
+# everywhere is deliberate -- a restart changes the app incarnation and must be an explicit action,
+# never a loop that hides a refusal.
+name: agentsmaster
+
+x-app: &app
+  image: ${AGENTSMASTER_IMAGE:-agentscommander:local}
+  restart: "no"
+  # cap-drop ALL and no-new-privileges are the release's claim about the whole stack, not a default.
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    # PostgreSQL decides execution facts; it is reachable only as db:5432 on the compose network.
+    image: postgres:18.6
+    restart: "no"
+    entrypoint: ["bash", "/docker-entrypoint-initdb.d/10-agentsmaster-runtime.sh", "--start"]
+    command: ["postgres"]
+    environment:
+      POSTGRES_DB: ${AGENTSMASTER_DB_NAME:-agentsmaster}
+      POSTGRES_USER: ${AGENTSMASTER_DB_BOOTSTRAP_USERNAME:-am_bootstrap}
+      POSTGRES_PASSWORD: ${AGENTSMASTER_DB_BOOTSTRAP_PASSWORD:-}
+      AGENTSMASTER_DB_PROVISION_RUNTIME: "true"
+      AGENTSMASTER_RUNTIME_ROLE: ${AGENTSMASTER_DB_USERNAME:-am_app}
+      AGENTSMASTER_RUNTIME_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Explicit, so the data directory does not depend on which PGDATA the image tag happens to use.
+      PGDATA: /var/lib/postgresql/data
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./db:/var/lib/postgresql/data
+      - ./pg-runtime.sh:/docker-entrypoint-initdb.d/10-agentsmaster-runtime.sh:ro
+    # No `ports:`: publishing the database would put the product's only durable authority on the host.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U \"$$AGENTSMASTER_RUNTIME_ROLE\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The gateway is the only published port, so the app binds the container wildcard and the
+      # host loopback is published by the gateway instead (ConsoleNetworkPolicy).
+      AGENTSMASTER_BIND_ADDRESS: 0.0.0.0
+      AGENTSMASTER_AUTH_CONTAINER_NETWORK: "true"
+      AGENTSMASTER_WEB_PORT: "8080"
+      # Local (loopback HTTP) by default; a remote deployment sets mode=remote and an https origin.
+      AGENTSMASTER_AUTH_MODE: ${AGENTSMASTER_AUTH_MODE:-local}
+      AGENTSMASTER_AUTH_ORIGIN: ${AGENTSMASTER_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
+      AGENTSMASTER_DEPLOYMENT_DIR: /var/lib/agentsmaster
+      AGENTSMASTER_PROJECTS_DIR: /var/lib/agentsmaster/projects
+      AGENTSMASTER_ATTACHMENTS_DIR: /var/lib/agentsmaster/attachments
+      AGENTSMASTER_LOG_DIR: /var/lib/agentsmaster/logs
+      AGENTSMASTER_STATUS_VOLUMES: ${AGENTSMASTER_STATUS_VOLUMES:-data:/var/lib/agentsmaster}
+      AGENTSMASTER_INBOX_WORKFLOW_COUNT: ${AGENTSMASTER_INBOX_WORKFLOW_COUNT:-1000}
+      AGENTSMASTER_INBOX_WORKFLOW_BYTES: ${AGENTSMASTER_INBOX_WORKFLOW_BYTES:-10485760}
+      AGENTSMASTER_INBOX_RECIPIENT_COUNT: ${AGENTSMASTER_INBOX_RECIPIENT_COUNT:-250}
+      AGENTSMASTER_INBOX_RECIPIENT_BYTES: ${AGENTSMASTER_INBOX_RECIPIENT_BYTES:-2621440}
+      AGENTSMASTER_INBOX_OLDEST_SECONDS: ${AGENTSMASTER_INBOX_OLDEST_SECONDS:-86400}
+      AGENTSMASTER_INBOX_FREE_STOP: ${AGENTSMASTER_INBOX_FREE_STOP:-67108864}
+      AGENTSMASTER_INBOX_FREE_RESUME: ${AGENTSMASTER_INBOX_FREE_RESUME:-134217728}
+      AGENTSMASTER_INBOX_PG_VOLUME: /run/agentsmaster-pg-volume
+      AGENTSMASTER_RELEASE_EXPECTED_SCHEMA_VERSION: ${AGENTSMASTER_SCHEMA_VERSION:-}
+      # The DSH executable the backend launches. Empty (the default) means the pinned `dsh` on the
+      # image's PATH; a non-empty value is an absolute path the operator supplies, for example a
+      # build of the same pinned release mounted into the container. The image never installs a
+      # second copy and never overwrites a host installation, and nothing here selects a version:
+      # the released image already carries exactly `@deepseek-ai/dsh@0.2.1-rc.5`.
+      AGENTSMASTER_DSH_EXECUTABLE: ${AGENTSMASTER_DSH_EXECUTABLE:-}
+      # The console's own datasource. The one-shot stages read config/db.properties instead; both are
+      # written from the same POSTGRES_PASSWORD, so an installation has exactly one value to own. A
+      # password changed in .env after the first init must be changed in the database too -- the
+      # installation then refuses to connect rather than falling back to anything.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${AGENTSMASTER_DB_NAME:-agentsmaster}?currentSchema=${AGENTSMASTER_DB_SCHEMA:-am}
+      SPRING_DATASOURCE_USERNAME: ${AGENTSMASTER_DB_USERNAME:-am_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      # Read-only configuration: the app never writes install.properties, db.properties, auth.key or
+      # the marker, and `config/` is the only place the public trust key and the host's evidence live.
+      - ./config:/etc/agentsmaster:ro
+      # The one writable volume: projects, attachments, logs, CLI home, helper state, live identity.
+      # The CLI home is where every agent CLI keeps its native state: `cli-home/.codex`,
+      # `cli-home/.codebuddy`, and DSH's `cli-home/.dsh` (profiles, storages, sessions) plus
+      # `cli-home/.agents` (AGENTS.md, skills). A DSH session directory is a real conversation on
+      # disk; the recreated container inherits it because it lives in this mount, and it is archived
+      # with the rest of the CLI state by the backup tools.
+      - ./data:/var/lib/agentsmaster
+      # Docker resolves the file subpath at app start, after PostgreSQL's first healthy boot.
+      - type: volume
+        source: pg-capacity-source
+        target: /run/agentsmaster-pg-volume
+        read_only: true
+        volume:
+          subpath: PG_VERSION
+          nocopy: true
+    pids_limit: 1024
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    healthcheck:
+      # Liveness only: the process answers HTTP. Readiness (database, schema, volumes) is what
+      # /internal/health/ready reports and what the operator and the smoke test read.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/internal/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  gateway:
+    image: ${AGENTSMASTER_GATEWAY_IMAGE:-agentscommander-gateway:local}
+    restart: "no"
+    depends_on:
+      - app
+    build:
+      context: ./gateway
+      args:
+        APP_IMAGE: ${AGENTSMASTER_IMAGE:-agentscommander:local}
+        NGINX_IMAGE: ${AGENTSMASTER_NGINX_IMAGE:-nginx:1.29-alpine}
+    # Host loopback by default. `AGENTSMASTER_BIND_ADDRESS` is the host address, never 0.0.0.0 until
+    # an operator has decided to expose the installation.
+    ports:
+      - "${AGENTSMASTER_BIND_ADDRESS:-127.0.0.1}:${AGENTSMASTER_HOST_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/internal/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  # One-shot stages, never long-lived services: they are run explicitly with
+  #   docker compose --profile init run --rm init
+  #   docker compose --profile migrate run --rm migrate
+  # and the profiles keep them out of `up`. `init` needs config/ and data/ to already exist at 0700
+  # and owned by uid/gid 10001 (the host minting step creates them; verify_install.py checks it),
+  # because this stage runs as that unprivileged identity and refuses to guess.
+  init:
+    <<: *app
+    profiles: ["init"]
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["python3", "/opt/agentsmaster/bin/install-init.py"]
+    environment:
+      AGENTSMASTER_DB_URL: jdbc:postgresql://db:5432/${AGENTSMASTER_DB_NAME:-agentsmaster}
+      AGENTSMASTER_DB_USERNAME: ${AGENTSMASTER_DB_USERNAME:-am_app}
+      AGENTSMASTER_DB_SCHEMA: ${AGENTSMASTER_DB_SCHEMA:-am}
+      # The runtime/DDL role secret; install-init records it and never prints it.
+      AGENTSMASTER_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      # Writably mounted here and only here: this stage creates the private record and repairs the
+      # data directories' ownership before the app ever starts.
+      - ./config:/etc/agentsmaster
+      - ./data:/var/lib/agentsmaster
+
+  # Creates the `container_deployment` row that every later gate call reads. It must run exactly
+  # once per new installation and only after the schema is at the version the image expects, so it is
+  # its own stage rather than part of `init`: the schema gate refuses otherwise, and a second run is
+  # refused by the gate itself instead of silently rewriting an existing identity.
+  install-record:
+    <<: *app
+    profiles: ["install-record"]
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/opt/java/openjdk/bin/java", "-jar", "/opt/agentsmaster/app/app.jar"]
+    command:
+      - "--container-install-init"
+      - "--db-config"
+      - "/etc/agentsmaster/db.properties"
+      - "--install-config"
+      - "/etc/agentsmaster/install.properties"
+    volumes:
+      # Read-only: this stage writes to the database, never to the private configuration.
+      - ./config:/etc/agentsmaster:ro
+      - ./data:/var/lib/agentsmaster
+
+  migrate:
+    <<: *app
+    profiles: ["migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["python3", "/opt/agentsmaster/bin/migrate.py"]
+    environment:
+      AGENTSMASTER_MIGRATION_FROM: ${AGENTSMASTER_MIGRATION_FROM:-0}
+      AGENTSMASTER_RELEASE_EXPECTED_SCHEMA_VERSION: ${AGENTSMASTER_SCHEMA_VERSION:-}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      # The descriptor is read, never written: a migration stage that could rewrite the credentials
+      # it is connecting with would be untraceable.
+      - ./config:/etc/agentsmaster:ro
+
+# A second view of the existing host directory. Only its PG_VERSION file is mounted in the app.
+volumes:
+  pg-capacity-source:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./db

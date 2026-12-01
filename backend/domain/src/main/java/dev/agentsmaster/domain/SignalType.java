@@ -1,0 +1,3 @@
+package dev.agentsmaster.domain;
+
+public enum SignalType { SUBMIT, BEGIN_DISPATCH, DISPATCH_ACK, WAIT, RESUME, COMPLETE, FAIL, CANCEL_REQUEST, STOP_CONFIRMED, LOST, RECONCILED }

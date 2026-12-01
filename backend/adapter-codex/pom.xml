@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.agentsmaster</groupId>
+    <artifactId>agents-master</artifactId>
+    <version>0.1.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>adapter-codex</artifactId>
+  <properties><codex.native.exclude>**/CodexNativeIT.java</codex.native.exclude></properties>
+  <build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+    <configuration><excludes><exclude>${codex.native.exclude}</exclude></excludes></configuration>
+  </plugin></plugins></build>
+  <profiles><profile><id>codex-native-acceptance</id><properties><codex.native.exclude>**/__not_a_test__</codex.native.exclude></properties></profile></profiles>
+  <dependencies>
+    <dependency><groupId>dev.agentsmaster</groupId><artifactId>runtime</artifactId><version>${project.version}</version></dependency>
+    <dependency>
+      <groupId>dev.agentsmaster</groupId>
+      <artifactId>adapter-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

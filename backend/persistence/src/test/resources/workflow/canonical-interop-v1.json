@@ -1,0 +1,473 @@
+{
+  "package": "canonical-interop-v1",
+  "spec": "RFC 8785 JSON Canonicalization Scheme",
+  "spec_url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+  "expected_generator": {
+    "name": "RFC 8785 Appendix A ECMAScript sample canonicalizer",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc8785.html#appendix-A",
+    "path": "tools/reference-rfc8785.mjs",
+    "note": "Expected strings are static; runner.mjs does not call the frontend function to produce them."
+  },
+  "contract": {
+    "fixture": "canonical-interop-v1",
+    "schemaPath": "contracts/events/workflow-v1.schema.json"
+  },
+  "counts": {
+    "total": 21,
+    "canonical": 12,
+    "reject": 9,
+    "schemaValid": 4
+  },
+  "vectors": [
+    {
+      "id": "rfc8785-3-2-2-sample",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"numbers\":[333333333.33333329,1E30,4.50,2e-3,0.000000000000000000000000001],\"string\":\"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\",\"literals\":[null,true,false]}",
+      "rfc": [
+        "3.2.2",
+        "3.2.3",
+        "3.2.4"
+      ],
+      "source": "RFC 8785 §3.2.2 Example",
+      "notes": "Whitespace removed; numbers use ECMAScript formatting; keys recursively sorted.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}",
+        "utf8_hex": "7b226c69746572616c73223a5b6e756c6c2c747275652c66616c73655d2c226e756d62657273223a5b3333333333333333332e333333333333332c31652b33302c342e352c302e3030322c31652d32375d2c22737472696e67223a22e282ac245c75303030665c6e4127425c225c5c5c5c5c222f227d",
+        "sha256": "sha256:2d5e01a318d0f0879ab568c4be289c8b1f64ef8921a53c6277d5e069978baacb"
+      }
+    },
+    {
+      "id": "utf16-key-order-controls",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"\\u0001\":1,\"\\u0008\":2,\"\\u0009\":3,\"\\u000A\":4,\"\\u000C\":5,\"\\u000D\":6,\"\\u0000\":7,\"a\":8,\"A\":9,\"\":10}",
+      "rfc": [
+        "3.2.2.2",
+        "3.2.3"
+      ],
+      "source": "RFC 8785 §3.2.3 UTF-16 code-unit ordering",
+      "notes": "Empty string and C0 controls sort before ASCII; JSON escapes use \\b\\t\\n\\f\\r and lowercase \\u00xx.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"\":10,\"\\u0000\":7,\"\\u0001\":1,\"\\b\":2,\"\\t\":3,\"\\n\":4,\"\\f\":5,\"\\r\":6,\"A\":9,\"a\":8}",
+        "utf8_hex": "7b22223a31302c225c7530303030223a372c225c7530303031223a312c225c62223a322c225c74223a332c225c6e223a342c225c66223a352c225c72223a362c2241223a392c2261223a387d",
+        "sha256": "sha256:6cae7004751f52ba94a87231616c79641552305490f3a06fcb4b222759559479"
+      }
+    },
+    {
+      "id": "utf16-key-order-nonbmp",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"\\uE000\":1,\"\\uD83D\\uDE00\":2,\"\\u0080\":3,\"\\r\":4,\"1\":5}",
+      "rfc": [
+        "3.2.3"
+      ],
+      "source": "RFC 8785 §3.2.3 non-BMP UTF-16 code units",
+      "notes": "U+1F600 is a surrogate pair starting D83D, so it sorts before U+E000; code-point ordering would differ.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"\\r\":4,\"1\":5,\"\":3,\"😀\":2,\"\":1}",
+        "utf8_hex": "7b225c72223a342c2231223a352c22c280223a332c22f09f9880223a322c22ee8080223a317d",
+        "sha256": "sha256:a42a6b8f59a1777c49755070eaad3c09206152246424e1a948e5b35261fc34e9"
+      }
+    },
+    {
+      "id": "utf16-key-order-numeric-strings",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"10\":1,\"2\":2,\"1\":3,\"01\":4}",
+      "rfc": [
+        "3.2.3"
+      ],
+      "source": "RFC 8785 §3.2.3 raw string key ordering",
+      "notes": "Numeric-looking keys are sorted as strings, not numbers.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"01\":4,\"1\":3,\"10\":1,\"2\":2}",
+        "utf8_hex": "7b223031223a342c2231223a332c223130223a312c2232223a327d",
+        "sha256": "sha256:ab7385c1b301937b99481c4594340211546c392eccbb54968fb6cb06a391be72"
+      }
+    },
+    {
+      "id": "no-unicode-normalization",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"e\\u0301\":1,\"\\u00e9\":2,\"values\":[\"\\u212B\",\"\\u00C5\"]}",
+      "rfc": [
+        "3.1",
+        "3.2.2.2"
+      ],
+      "source": "RFC 8785 §3.1 no normalization",
+      "notes": "Precomposed and decomposed e-acute remain distinct; Angstrom and A-ring remain distinct.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"é\":1,\"values\":[\"Å\",\"Å\"],\"é\":2}",
+        "utf8_hex": "7b2265cc81223a312c2276616c756573223a5b22e284ab222c22c385225d2c22c3a9223a327d",
+        "sha256": "sha256:adabc72a84646a26a025ade11d760791e74e9553b0a75a311fda5713317c7305"
+      }
+    },
+    {
+      "id": "string-escapes-and-raw-u2028",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"s\":\"quote\\\" slash\\/ back\\\\ controls\\u0000\\u001f\\b\\t\\n\\f\\r u2028:\\u2028 u2029:\\u2029 del:\\u007f unicode:é😀\"}",
+      "rfc": [
+        "3.2.2.2"
+      ],
+      "source": "RFC 8785 §3.2.2.2 string serialization",
+      "notes": "Only quote, backslash and C0 controls are escaped; slash, DEL, U+2028/U+2029 and non-ASCII remain raw UTF-8.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"s\":\"quote\\\" slash/ back\\\\ controls\\u0000\\u001f\\b\\t\\n\\f\\r u2028:  u2029:  del: unicode:é😀\"}",
+        "utf8_hex": "7b2273223a2271756f74655c2220736c6173682f206261636b5c5c20636f6e74726f6c735c75303030305c75303031665c625c745c6e5c665c722075323032383ae280a82075323032393ae280a92064656c3a7f20756e69636f64653ac3a9f09f9880227d",
+        "sha256": "sha256:e25ad9fd95ef43cf3cb812702368c575f25592e7bc3a769b5541fa52495ff6bd"
+      }
+    },
+    {
+      "id": "numbers-rfc8785-appendix-b",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "[0,-0,5e-324,-5e-324,1.7976931348623157e308,-1.7976931348623157e308,9007199254740992,-9007199254740992,295147905179352830000,9.999999999999997e22,1e23,1.0000000000000001e23,999999999999999700000,999999999999999900000,1e21,9.999999999999997e-7,0.000001,333333333.33333329,333333333.33333325,333333333.3333333,333333333.3333334,333333333.33333343,-0.0000033333333333333333,1424953923781206.25,1e20,1e-6,1e-7]",
+      "rfc": [
+        "3.1",
+        "3.2.2.3",
+        "Appendix B"
+      ],
+      "source": "RFC 8785 Appendix B number samples",
+      "notes": "Includes zero/minus-zero, min/max finite doubles, 2^53, exponent boundaries and round-to-even sample.",
+      "expect_number_strings": [
+        "0",
+        "0",
+        "5e-324",
+        "-5e-324",
+        "1.7976931348623157e+308",
+        "-1.7976931348623157e+308",
+        "9007199254740992",
+        "-9007199254740992",
+        "295147905179352830000",
+        "9.999999999999997e+22",
+        "1e+23",
+        "1.0000000000000001e+23",
+        "999999999999999700000",
+        "999999999999999900000",
+        "1e+21",
+        "9.999999999999997e-7",
+        "0.000001",
+        "333333333.3333333",
+        "333333333.33333325",
+        "333333333.3333333",
+        "333333333.3333334",
+        "333333333.33333343",
+        "-0.0000033333333333333333",
+        "1424953923781206.2",
+        "100000000000000000000",
+        "0.000001",
+        "1e-7"
+      ],
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "[0,0,5e-324,-5e-324,1.7976931348623157e+308,-1.7976931348623157e+308,9007199254740992,-9007199254740992,295147905179352830000,9.999999999999997e+22,1e+23,1.0000000000000001e+23,999999999999999700000,999999999999999900000,1e+21,9.999999999999997e-7,0.000001,333333333.3333333,333333333.33333325,333333333.3333333,333333333.3333334,333333333.33333343,-0.0000033333333333333333,1424953923781206.2,100000000000000000000,0.000001,1e-7]",
+        "utf8_hex": "5b302c302c35652d3332342c2d35652d3332342c312e37393736393331333438363233313537652b3330382c2d312e37393736393331333438363233313537652b3330382c393030373139393235343734303939322c2d393030373139393235343734303939322c3239353134373930353137393335323833303030302c392e393939393939393939393939393937652b32322c31652b32332c312e30303030303030303030303030303031652b32332c3939393939393939393939393939393730303030302c3939393939393939393939393939393930303030302c31652b32312c392e393939393939393939393939393937652d372c302e3030303030312c3333333333333333332e333333333333332c3333333333333333332e33333333333332352c3333333333333333332e333333333333332c3333333333333333332e333333333333342c3333333333333333332e33333333333334332c2d302e303030303033333333333333333333333333333333332c313432343935333932333738313230362e322c3130303030303030303030303030303030303030302c302e3030303030312c31652d375d",
+        "sha256": "sha256:f98ef2e247af05700986b9ba5be2f8b30acd46b8592c2c20d2a837db7ad5b730"
+      }
+    },
+    {
+      "id": "nested-arrays-objects",
+      "kind": "jcs-valid",
+      "domain": "generic-jcs",
+      "input_json": "{\"z\":[{\"b\":2,\"a\":1},[3,{\"d\":4,\"c\":5}],[]],\"a\":{\"nested\":true},\"empty\":{},\"null\":null}",
+      "rfc": [
+        "3.2.3"
+      ],
+      "source": "RFC 8785 §3.2.3 recursive sorting",
+      "notes": "Objects sort recursively; arrays keep order, including nested objects and empty containers.",
+      "schema_validation": null,
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"a\":{\"nested\":true},\"empty\":{},\"null\":null,\"z\":[{\"a\":1,\"b\":2},[3,{\"c\":5,\"d\":4}],[]]}",
+        "utf8_hex": "7b2261223a7b226e6573746564223a747275657d2c22656d707479223a7b7d2c226e756c6c223a6e756c6c2c227a223a5b7b2261223a312c2262223a327d2c5b332c7b2263223a352c2264223a347d5d2c5b5d5d7d",
+        "sha256": "sha256:5d3e56ca479abfff7f391ab353009a878e96b17dcb9e3ee255790865b9d00dc9"
+      }
+    },
+    {
+      "id": "command-create-unicode-large-seq",
+      "kind": "schema-valid-command",
+      "domain": "workflow-contract",
+      "schema_type": "CreateWorkflowCommand",
+      "input_json": "{\"schemaVersion\":1,\"commandId\":\"00000000-0000-4000-8000-000000000001\",\"expectedEntityRevision\":\"9223372036854775807\",\"type\":\"CREATE_WORKFLOW\",\"payload\":{\"projectId\":\"00000000-0000-4000-8000-000000000002\",\"title\":\"Implement é é 😀   canonical\",\"authorization\":{\"goalLineageId\":\"00000000-0000-4000-8000-000000000003\",\"authorizationGrantId\":\"00000000-0000-4000-8000-000000000004\",\"budgetScopeId\":\"00000000-0000-4000-8000-000000000005\",\"approvedScope\":\"Implement the bounded task\",\"maxCalls\":10,\"maxAttempts\":5,\"maxWallSeconds\":3600,\"maxTasks\":5,\"maxArtifactBytes\":\"9223372036854775807\",\"maxContextTokens\":null,\"maxCost\":null,\"currency\":null}}}",
+      "rfc": [
+        "3.1",
+        "3.2.2.2",
+        "3.2.2.3",
+        "3.2.3"
+      ],
+      "source": "candidate.4 CreateWorkflowCommand + RFC 8785",
+      "notes": "Schema-valid command; expectedEntityRevision and maxArtifactBytes are canonical Seq strings at Long.MAX_VALUE; title exercises Unicode ordering without normalization.",
+      "schema_validation": "PASS",
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"commandId\":\"00000000-0000-4000-8000-000000000001\",\"expectedEntityRevision\":\"9223372036854775807\",\"payload\":{\"authorization\":{\"approvedScope\":\"Implement the bounded task\",\"authorizationGrantId\":\"00000000-0000-4000-8000-000000000004\",\"budgetScopeId\":\"00000000-0000-4000-8000-000000000005\",\"currency\":null,\"goalLineageId\":\"00000000-0000-4000-8000-000000000003\",\"maxArtifactBytes\":\"9223372036854775807\",\"maxAttempts\":5,\"maxCalls\":10,\"maxContextTokens\":null,\"maxCost\":null,\"maxTasks\":5,\"maxWallSeconds\":3600},\"projectId\":\"00000000-0000-4000-8000-000000000002\",\"title\":\"Implement é é 😀   canonical\"},\"schemaVersion\":1,\"type\":\"CREATE_WORKFLOW\"}",
+        "utf8_hex": "7b22636f6d6d616e644964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303031222c226578706563746564456e746974795265766973696f6e223a2239323233333732303336383534373735383037222c227061796c6f6164223a7b22617574686f72697a6174696f6e223a7b22617070726f76656453636f7065223a22496d706c656d656e742074686520626f756e646564207461736b222c22617574686f72697a6174696f6e4772616e744964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303034222c2262756467657453636f70654964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303035222c2263757272656e6379223a6e756c6c2c22676f616c4c696e656167654964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303033222c226d617841727469666163744279746573223a2239323233333732303336383534373735383037222c226d6178417474656d707473223a352c226d617843616c6c73223a31302c226d6178436f6e74657874546f6b656e73223a6e756c6c2c226d6178436f7374223a6e756c6c2c226d61785461736b73223a352c226d617857616c6c5365636f6e6473223a333630307d2c2270726f6a6563744964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303032222c227469746c65223a22496d706c656d656e7420c3a92065cc8120f09f988020e280a82063616e6f6e6963616c227d2c22736368656d6156657273696f6e223a312c2274797065223a224352454154455f574f524b464c4f57227d",
+        "sha256": "sha256:6b0b35138a43bd3b76353326d725d9efaf0b2af23f463ce73bc049edc77d93fb"
+      }
+    },
+    {
+      "id": "command-post-message-unicode-large-seq",
+      "kind": "schema-valid-command",
+      "domain": "workflow-contract",
+      "schema_type": "PostMessageCommand",
+      "input_json": "{\"schemaVersion\":1,\"commandId\":\"00000000-0000-4000-8000-000000000022\",\"expectedEntityRevision\":\"9223372036854775807\",\"type\":\"POST_MESSAGE\",\"payload\":{\"taskId\":\"00000000-0000-4000-8000-000000000011\",\"attemptId\":\"00000000-0000-4000-8000-000000000012\",\"text\":\"Continue é é 😀\",\"expectedContractRevision\":\"9223372036854775807\",\"expectedBindingGeneration\":\"9223372036854775807\",\"requestedMode\":\"NEXT_SAFE_BOUNDARY\"}}",
+      "rfc": [
+        "3.1",
+        "3.2.2.2",
+        "3.2.2.3",
+        "3.2.3"
+      ],
+      "source": "candidate.4 PostMessageCommand + RFC 8785",
+      "notes": "Schema-valid command; revisions/generation remain decimal strings; text includes precomposed/decomposed e-acute and emoji.",
+      "schema_validation": "PASS",
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"commandId\":\"00000000-0000-4000-8000-000000000022\",\"expectedEntityRevision\":\"9223372036854775807\",\"payload\":{\"attemptId\":\"00000000-0000-4000-8000-000000000012\",\"expectedBindingGeneration\":\"9223372036854775807\",\"expectedContractRevision\":\"9223372036854775807\",\"requestedMode\":\"NEXT_SAFE_BOUNDARY\",\"taskId\":\"00000000-0000-4000-8000-000000000011\",\"text\":\"Continue é é 😀\"},\"schemaVersion\":1,\"type\":\"POST_MESSAGE\"}",
+        "utf8_hex": "7b22636f6d6d616e644964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303232222c226578706563746564456e746974795265766973696f6e223a2239323233333732303336383534373735383037222c227061796c6f6164223a7b22617474656d70744964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303132222c22657870656374656442696e64696e6747656e65726174696f6e223a2239323233333732303336383534373735383037222c226578706563746564436f6e74726163745265766973696f6e223a2239323233333732303336383534373735383037222c227265717565737465644d6f6465223a224e4558545f534146455f424f554e44415259222c227461736b4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303131222c2274657874223a22436f6e74696e756520c3a92065cc8120f09f9880227d2c22736368656d6156657273696f6e223a312c2274797065223a22504f53545f4d455353414745227d",
+        "sha256": "sha256:f713b001e2ad7330163fa44fa24d6872797b7f3cfd68e71eb5179b91897c5637"
+      }
+    },
+    {
+      "id": "native-ref-number-zero",
+      "kind": "schema-valid-native-decision",
+      "domain": "workflow-contract",
+      "schema_type": "NativeDecision",
+      "input_json": "{\"decisionId\":\"00000000-0000-4000-8000-000000000031\",\"hostId\":\"00000000-0000-4000-8000-000000000032\",\"runId\":\"00000000-0000-4000-8000-000000000033\",\"hostSessionId\":\"00000000-0000-4000-8000-000000000034\",\"bindingGeneration\":\"9223372036854775807\",\"status\":\"OPEN\",\"nativeRef\":0}",
+      "rfc": [
+        "3.2.2.3",
+        "3.2.3"
+      ],
+      "source": "candidate.4 NativeDecision + RFC 8785",
+      "notes": "nativeRef JSON number 0; canonical body has no quotes around the value.",
+      "schema_validation": "PASS",
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"bindingGeneration\":\"9223372036854775807\",\"decisionId\":\"00000000-0000-4000-8000-000000000031\",\"hostId\":\"00000000-0000-4000-8000-000000000032\",\"hostSessionId\":\"00000000-0000-4000-8000-000000000034\",\"nativeRef\":0,\"runId\":\"00000000-0000-4000-8000-000000000033\",\"status\":\"OPEN\"}",
+        "utf8_hex": "7b2262696e64696e6747656e65726174696f6e223a2239323233333732303336383534373735383037222c226465636973696f6e4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303331222c22686f73744964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303332222c22686f737453657373696f6e4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303334222c226e6174697665526566223a302c2272756e4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303333222c22737461747573223a224f50454e227d",
+        "sha256": "sha256:19e32325acba9e15312518b30578db7e47f54a882ac807fcd792a3073882d8e8"
+      }
+    },
+    {
+      "id": "native-ref-string-zero",
+      "kind": "schema-valid-native-decision",
+      "domain": "workflow-contract",
+      "schema_type": "NativeDecision",
+      "input_json": "{\"decisionId\":\"00000000-0000-4000-8000-000000000031\",\"hostId\":\"00000000-0000-4000-8000-000000000032\",\"runId\":\"00000000-0000-4000-8000-000000000033\",\"hostSessionId\":\"00000000-0000-4000-8000-000000000034\",\"bindingGeneration\":\"9223372036854775807\",\"status\":\"OPEN\",\"nativeRef\":\"0\"}",
+      "rfc": [
+        "3.2.2.2",
+        "3.2.3"
+      ],
+      "source": "candidate.4 NativeDecision + RFC 8785",
+      "notes": "nativeRef JSON string \"0\"; same other fields as the number-zero vector, but canonical bytes and SHA-256 differ.",
+      "schema_validation": "PASS",
+      "expected": {
+        "status": "canonical",
+        "canonical": "{\"bindingGeneration\":\"9223372036854775807\",\"decisionId\":\"00000000-0000-4000-8000-000000000031\",\"hostId\":\"00000000-0000-4000-8000-000000000032\",\"hostSessionId\":\"00000000-0000-4000-8000-000000000034\",\"nativeRef\":\"0\",\"runId\":\"00000000-0000-4000-8000-000000000033\",\"status\":\"OPEN\"}",
+        "utf8_hex": "7b2262696e64696e6747656e65726174696f6e223a2239323233333732303336383534373735383037222c226465636973696f6e4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303331222c22686f73744964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303332222c22686f737453657373696f6e4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303334222c226e6174697665526566223a2230222c2272756e4964223a2230303030303030302d303030302d343030302d383030302d303030303030303030303333222c22737461747573223a224f50454e227d",
+        "sha256": "sha256:607cb8d8a76777f7642bc0cd50c2692a301362cf22a6b5cb0ad90a867675ff6c"
+      }
+    },
+    {
+      "id": "invalid-lone-high-surrogate-value",
+      "kind": "jcs-invalid-unicode",
+      "domain": "generic-jcs",
+      "input_json": "{\"s\":\"\\ud800\"}",
+      "rfc": [
+        "3.1",
+        "3.2.2.2"
+      ],
+      "source": "RFC 8785 §3.2.2.2 lone-surrogate note",
+      "reject_layer": "jcs-string",
+      "reject_reason": "lone high surrogate U+D800 in a string value is not valid Unicode",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "jcs-string",
+        "reason": "lone high surrogate U+D800 in a string value is not valid Unicode"
+      }
+    },
+    {
+      "id": "invalid-lone-low-surrogate-value",
+      "kind": "jcs-invalid-unicode",
+      "domain": "generic-jcs",
+      "input_json": "{\"s\":\"\\udc00\"}",
+      "rfc": [
+        "3.1",
+        "3.2.2.2"
+      ],
+      "source": "RFC 8785 §3.2.2.2 lone-surrogate note",
+      "reject_layer": "jcs-string",
+      "reject_reason": "lone low surrogate U+DC00 in a string value is not valid Unicode",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "jcs-string",
+        "reason": "lone low surrogate U+DC00 in a string value is not valid Unicode"
+      }
+    },
+    {
+      "id": "invalid-lone-surrogate-key",
+      "kind": "jcs-invalid-unicode",
+      "domain": "generic-jcs",
+      "input_json": "{\"\\ud800\":1}",
+      "rfc": [
+        "3.1",
+        "3.2.2.2",
+        "3.2.3"
+      ],
+      "source": "RFC 8785 §3.1/§3.2.2.2 lone-surrogate note",
+      "reject_layer": "jcs-string",
+      "reject_reason": "lone surrogate U+D800 in an object key is not valid Unicode",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "jcs-string",
+        "reason": "lone surrogate U+D800 in an object key is not valid Unicode"
+      }
+    },
+    {
+      "id": "invalid-raw-utf8-value",
+      "kind": "raw-utf8-invalid",
+      "domain": "generic-jcs",
+      "input_utf8_hex": "7b2273223a22ff227d",
+      "rfc": [
+        "3.2.4"
+      ],
+      "source": "RFC 8785 §3.2.4 UTF-8 generation; RFC 8259 input encoding",
+      "reject_layer": "raw-utf8",
+      "reject_reason": "byte 0xFF is not valid UTF-8, so no canonical UTF-8 string exists",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "raw-utf8",
+        "reason": "byte 0xFF is not valid UTF-8, so no canonical UTF-8 string exists"
+      }
+    },
+    {
+      "id": "invalid-nan",
+      "kind": "raw-json-parse-invalid",
+      "domain": "generic-jcs",
+      "input_json": "{\"x\":NaN}",
+      "rfc": [
+        "3.1",
+        "3.2.2.3"
+      ],
+      "source": "RFC 8785 §3.2.2.3 non-finite note",
+      "reject_layer": "raw-json-parse",
+      "reject_reason": "NaN is not permitted in JSON and must not be serialized as null",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "raw-json-parse",
+        "reason": "NaN is not permitted in JSON and must not be serialized as null"
+      }
+    },
+    {
+      "id": "invalid-infinity",
+      "kind": "raw-json-parse-invalid",
+      "domain": "generic-jcs",
+      "input_json": "{\"x\":Infinity}",
+      "rfc": [
+        "3.1",
+        "3.2.2.3"
+      ],
+      "source": "RFC 8785 §3.2.2.3 non-finite note",
+      "reject_layer": "raw-json-parse",
+      "reject_reason": "Infinity is not permitted in JSON and must not be serialized as null",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "raw-json-parse",
+        "reason": "Infinity is not permitted in JSON and must not be serialized as null"
+      }
+    },
+    {
+      "id": "invalid-overflow-to-infinity",
+      "kind": "jcs-invalid-number",
+      "domain": "generic-jcs",
+      "input_json": "{\"x\":1e400}",
+      "rfc": [
+        "3.1",
+        "3.2.2.3"
+      ],
+      "source": "RFC 8785 §3.1 IEEE 754 double requirement",
+      "reject_layer": "jcs-number",
+      "reject_reason": "1e400 is not expressible as a finite IEEE 754 double; parsing to Infinity must be rejected",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "jcs-number",
+        "reason": "1e400 is not expressible as a finite IEEE 754 double; parsing to Infinity must be rejected"
+      }
+    },
+    {
+      "id": "duplicate-raw-key",
+      "kind": "raw-json-parse-invalid",
+      "domain": "generic-jcs",
+      "input_json": "{\"a\":1,\"a\":2}",
+      "rfc": [
+        "3.1"
+      ],
+      "source": "RFC 8785 §3.1 / RFC 7493 I-JSON uniqueness requirement",
+      "reject_layer": "raw-json-parse",
+      "reject_reason": "duplicate object member names are not recoverable from a parsed JS object; reject at the raw JSON parse layer and do not claim JCS over the collapsed object",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "raw-json-parse",
+        "reason": "duplicate object member names are not recoverable from a parsed JS object; reject at the raw JSON parse layer and do not claim JCS over the collapsed object"
+      }
+    },
+    {
+      "id": "invalid-json-escape",
+      "kind": "raw-json-parse-invalid",
+      "domain": "generic-jcs",
+      "input_json": "{\"s\":\"\\uZZZZ\"}",
+      "rfc": [
+        "3.1"
+      ],
+      "source": "RFC 8259 JSON escape grammar / RFC 8785 input prerequisites",
+      "reject_layer": "raw-json-parse",
+      "reject_reason": "\\uZZZZ is not a valid JSON Unicode escape",
+      "expected": {
+        "status": "reject",
+        "canonical": null,
+        "utf8_hex": null,
+        "sha256": null,
+        "reject_layer": "raw-json-parse",
+        "reason": "\\uZZZZ is not a valid JSON Unicode escape"
+      }
+    }
+  ]
+}

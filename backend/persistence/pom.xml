@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.agentsmaster</groupId>
+    <artifactId>agents-master</artifactId>
+    <version>0.1.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>persistence</artifactId>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId>
+    <executions><execution><id>shared-test-fixtures</id><phase>process-test-classes</phase>
+      <goals><goal>test-jar</goal></goals><configuration><includes>
+        <include>dev/agentsmaster/persistence/testkit/OrdinaryRunFixture*.class</include>
+        <include>dev/agentsmaster/runner/workflow/testkit/DedicatedDatabaseGuard*.class</include>
+      </includes></configuration>
+    </execution></executions>
+  </plugin></plugins></build>
+  <dependencies>
+    <!-- Workflow persistence directly stores domain values; keep module direction explicit and acyclic. -->
+    <dependency>
+      <groupId>dev.agentsmaster</groupId>
+      <artifactId>domain</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId></dependency>
+    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
+    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+    <dependency>
+      <groupId>dev.agentsmaster</groupId>
+      <artifactId>adapter-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

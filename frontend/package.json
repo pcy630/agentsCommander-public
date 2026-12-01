@@ -1,0 +1,39 @@
+{
+  "name": "agents-master-contracts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=22.23.3 <23 || >=24.14.0 <25"
+  },
+  "scripts": {
+    "contracts:generate": "node tools/contracts/generate-contracts.mjs && node tools/contracts/generate-workflow-runtime-schema.mjs",
+    "contracts:check": "node tools/contracts/generate-contracts.mjs --check && node tools/contracts/generate-workflow-runtime-schema.mjs --check",
+    "test": "node --test scripts/*.test.mjs local-runtime/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "test:e2e": "pnpm build && playwright test",
+    "build:workflow-preview": "vite build --config vite.workflow.config.mjs",
+    "test:workflow": "pnpm build:workflow-preview && playwright test -c playwright.workflow.config.ts"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

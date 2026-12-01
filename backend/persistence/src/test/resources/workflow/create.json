@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "commandId": "00000000-0000-4000-8000-000000000001",
+  "expectedEntityRevision": "0",
+  "type": "CREATE_WORKFLOW",
+  "payload": {
+    "projectId": "00000000-0000-4000-8000-000000000002",
+    "title": "Implement bounded task",
+    "authorization": {
+      "goalLineageId": "00000000-0000-4000-8000-000000000003",
+      "authorizationGrantId": "00000000-0000-4000-8000-000000000004",
+      "budgetScopeId": "00000000-0000-4000-8000-000000000005",
+      "approvedScope": "Implement the bounded task",
+      "maxCalls": 10,
+      "maxAttempts": 5,
+      "maxWallSeconds": 3600,
+      "maxTasks": 5,
+      "maxArtifactBytes": "1000000",
+      "maxContextTokens": null,
+      "maxCost": null,
+      "currency": null
+    }
+  }
+}

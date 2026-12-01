@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.agentsmaster</groupId>
+    <artifactId>agents-master</artifactId>
+    <version>0.1.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>runtime</artifactId>
+  <properties><runtime.isolation.exclude>**/ContainerIsolationIT.java</runtime.isolation.exclude></properties>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+    <configuration><excludes><exclude>${runtime.isolation.exclude}</exclude></excludes></configuration>
+  </plugin></plugins></build>
+  <profiles><profile><id>isolation-acceptance</id>
+    <properties><runtime.isolation.exclude>**/__not_a_test__</runtime.isolation.exclude></properties>
+    <build><plugins><plugin>
+      <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+      <configuration><systemPropertyVariables><agentsmaster.isolation.enabled>true</agentsmaster.isolation.enabled></systemPropertyVariables></configuration>
+    </plugin></plugins></build>
+  </profile></profiles>
+  <dependencies>
+    <dependency><groupId>dev.agentsmaster</groupId><artifactId>persistence</artifactId><version>${project.version}</version></dependency>
+    <dependency>
+      <groupId>dev.agentsmaster</groupId>
+      <artifactId>adapter-api</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

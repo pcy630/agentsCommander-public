@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "eventId": "e0000000-0000-4000-8000-000000000017",
+  "hostId": "11111111-1111-4111-8111-111111111111",
+  "workflowId": "33333333-3333-4333-8333-333333333333",
+  "workflowSeq": "17",
+  "causationId": "c0000000-0000-4000-8000-000000000017",
+  "occurredAt": "2026-11-07T10:00:00Z",
+  "type": "ENTITY_UPSERTED",
+  "entity": {
+    "kind": "DELIVERY",
+    "value": {
+      "queueItemId": "99999999-9999-4999-8999-999999999999",
+      "logicalMessageId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "messageId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "messageRevision": "0",
+      "queueRevision": "1",
+      "mailboxSeq": "1",
+      "dispatchId": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "queueState": "SETTLED",
+      "requestedMode": "NEXT_SAFE_BOUNDARY",
+      "actualPath": "NEXT_TURN",
+      "targetTurnId": "88888888-8888-4888-8888-888888888888",
+      "fallbackReason": null,
+      "nativeEvidence": "NATIVE_ACK",
+      "businessAcceptance": "ACCEPTED",
+      "acceptanceReceipt": {
+        "messageId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "messageRevision": "0",
+        "taskId": "44444444-4444-4444-8444-444444444444",
+        "attemptId": "55555555-5555-4555-8555-555555555555",
+        "contractRevision": "2",
+        "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bindingGeneration": "1",
+        "receivedAt": "2026-11-07T10:00:00Z",
+        "source": "TOOL_ACK"
+      },
+      "acceptanceMode": "TOOL_ACK",
+      "evidenceRef": "evidence:delivery",
+      "observedAt": "2026-11-07T10:00:00Z",
+      "dispatchPhase": "EVIDENCE_RECORDED",
+      "sendStartedAt": "2026-11-07T09:59:59Z"
+    }
+  }
+}
