@@ -125,8 +125,8 @@ public final class WorkflowMailboxStore {
         // Replay is resolved before capability, revision, files or consumer readiness, including after disable.
         Receipt replay=transactions.execute(status->{var scope=prepareScope(project,workflow,principal,session);
             commandLock(project,workflow,principal.actorId(),command.commandId());Receipt old=preparedReceipt(project,workflow,principal.actorId(),command);if(old!=null)return old;
-            Long revision=jdbc.queryForObject("select entity_revision from wf_workflow where workflow_id=? and project_id=?",Long.class,workflow,project);
-            if(revision==null)throw new Conflict("NOT_FOUND",null,null);if(revision!=command.expectedEntityRevision())throw new Conflict("VERSION_CONFLICT",revision,null);return null;});
+            long revision=lockActiveRevision(project,workflow);
+            if(revision!=command.expectedEntityRevision())throw new Conflict("VERSION_CONFLICT",revision,null);return null;});
         if(replay!=null)return replay;
         HostPolicy policy=Objects.requireNonNull(policySupplier.get());
         if(!policy.featureEnabled()||consumer==null)throw new Conflict("CAPABILITY_UNVERIFIED",null,null);
@@ -135,6 +135,7 @@ public final class WorkflowMailboxStore {
         if(!policy.qualified())throw new Conflict("CAPABILITY_UNVERIFIED",null,null);
         return transactions.execute(status->{var scope=prepareScope(project,workflow,principal,session);
             commandLock(project,workflow,principal.actorId(),command.commandId());Receipt old=preparedReceipt(project,workflow,principal.actorId(),command);if(old!=null)return old;
+            lockActiveRevision(project,workflow);
             SingleDeveloperTemplateService.Prepared prepared;
             try{prepared=consumer.apply(scope,workflow,command,inputs);scope.require(workflow);}
             catch(IllegalStateException integrity){throw new Conflict("STORAGE_UNAVAILABLE",null,null);}
@@ -246,7 +247,7 @@ public final class WorkflowMailboxStore {
                 acceptanceRef=roots.getFirst();
                 // Reusing a ledger creates a related successor; never restart an independent root.
                 var tips=jdbc.query("""
-                    select w.workflow_id from wf_workflow w where w.project_id=? and w.budget_scope_id=?
+                    select w.workflow_id from wf_workflow w where w.project_id=? and w.budget_scope_id=? and w.deleted_at is null
                       and not exists(select 1 from wf_workflow next where next.predecessor_id=w.workflow_id)
                     for update of w
                     """,(rs,n)->rs.getObject(1,UUID.class),projectId,command.budgetId());
@@ -329,7 +330,7 @@ public final class WorkflowMailboxStore {
             }
             var rows=jdbc.query("""
                 select host_id,lifecycle,dispatch_paused,recovery,entity_revision,grant_id,workflow_seq
-                from wf_workflow where workflow_id=? and project_id=? for update
+                from wf_workflow where workflow_id=? and project_id=? and deleted_at is null for update
                 """,(rs,n)->new ControlRow(rs.getObject(1,UUID.class),rs.getString(2),rs.getBoolean(3),rs.getString(4),
                     rs.getLong(5),rs.getObject(6,UUID.class),rs.getLong(7)),workflowId,projectId);
             if (rows.isEmpty()) throw new Conflict("NOT_FOUND",null,null);
@@ -448,7 +449,7 @@ public final class WorkflowMailboxStore {
             var rows=jdbc.query("select receipt,payload_digest from wf_command_inbox where actor_id=? and project_id=? and workflow_id=? and command_id=?",
                 (r,n)->new String[]{r.getString(1),r.getString(2)},principal.actorId(),projectId,workflowId,command.commandId());
             if(!rows.isEmpty()){Receipt old=JSON.readValue(rows.getFirst()[0],Receipt.class);if(!rows.getFirst()[1].equals(command.digest()))throw new Conflict("COMMAND_KEY_CONFLICT",Long.parseLong(old.entityRevision()),old.receiptUrl());return old;}
-            long revision=jdbc.queryForObject("select entity_revision from wf_workflow where workflow_id=? and project_id=? for update",Long.class,workflowId,projectId);
+            long revision=lockActiveRevision(projectId,workflowId);
             if(revision!=command.expectedEntityRevision())throw new Conflict("VERSION_CONFLICT",revision,null);
             return null;
         });
@@ -482,7 +483,7 @@ public final class WorkflowMailboxStore {
                     throw new Conflict("COMMAND_KEY_CONFLICT",Long.parseLong(receipt.entityRevision()),receipt.receiptUrl());
                 return receipt;
             }
-            var workflows=jdbc.query("select host_id,project_id,lifecycle,dispatch_paused,recovery,entity_revision,grant_id from wf_workflow where workflow_id=? and project_id=? for update",
+            var workflows=jdbc.query("select host_id,project_id,lifecycle,dispatch_paused,recovery,entity_revision,grant_id from wf_workflow where workflow_id=? and project_id=? and deleted_at is null for update",
                 (rs,n)->new WorkflowRow(rs.getObject(1,UUID.class),rs.getObject(2,UUID.class),rs.getString(3),rs.getBoolean(4),rs.getString(5),rs.getLong(6),rs.getObject(7,UUID.class)),workflowId,projectId);
             if (workflows.isEmpty()) throw new Conflict("NOT_FOUND",null,null);
             WorkflowRow workflow=workflows.getFirst();
@@ -683,6 +684,7 @@ public final class WorkflowMailboxStore {
                     throw new Conflict("COMMAND_KEY_CONFLICT",Long.parseLong(old.entityRevision()),old.receiptUrl());
                 return old;
             }
+            if (row.get("deleted_at")!=null) throw new Conflict("NOT_FOUND",null,null);
             if (!enabled) throw new Conflict("CAPABILITY_UNVERIFIED",null,null);
             long revision=((Number)row.get("entity_revision")).longValue();
             if (revision!=command.expectedEntityRevision()) throw new Conflict("VERSION_CONFLICT",revision,null);
@@ -956,6 +958,14 @@ public final class WorkflowMailboxStore {
 
     private void lifecycle(UUID project) {
         jdbc.queryForList("select pg_advisory_xact_lock_shared(hashtextextended(?,0))","conversation-lifecycle:"+project);
+    }
+
+    private long lockActiveRevision(UUID project, UUID workflow) {
+        return jdbc.queryForList("""
+            select entity_revision from wf_workflow
+            where workflow_id=? and project_id=? and deleted_at is null for update
+            """, Long.class, workflow, project).stream().findFirst()
+            .orElseThrow(() -> new Conflict("NOT_FOUND", null, null));
     }
     /**
      * Gate SHARE in the current transaction, before any workflow/queue lock. The gate row supplies the

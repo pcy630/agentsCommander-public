@@ -39,6 +39,7 @@ export class CommandNotFoundError extends Error {
     readonly code: 'COMMAND_NOT_FOUND';
 }
 
+export function workflowActorStorage(actorId: string): Storage;
 export function commandStorageKey(scope: WorkflowScope): string;
 export function freezeWorkflowCommand(scope: WorkflowScope, command: WorkflowCommand,
     options?: {now?: () => string; digest?: (command: WorkflowCommand) => Promise<string>}):

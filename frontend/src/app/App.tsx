@@ -146,19 +146,20 @@ function ConsoleRoute({actorId}: {actorId: string}) {
 
     function activate(next: string) {
         const before = currentPath.current;
-        const previous = parseWorkflowRoute(before.split('?')[0]);
+        const previous = parseWorkflowRoute(before);
         if (before !== next && (parseWorkflowAnswer(before) || parseWorkflowAnswer(next))) {
             setWorkbenchKey(key => key + 1);
         }
         currentPath.current = next;
-        setReturnProjectId(previous && !parseWorkflowRoute(next.split('?')[0]) ? previous.projectId : null);
-        setReturnWorkflowId(previous && !parseWorkflowRoute(next.split('?')[0]) ? previous.workflowId : null);
+        setReturnProjectId(previous && !parseWorkflowRoute(next) ? previous.projectId : null);
+        setReturnWorkflowId(previous && !parseWorkflowRoute(next) ? previous.workflowId : null);
         setPath(next);
     }
 
-    function open(next: string) {
+    function open(next: string, replace = false) {
         if (next === consolePath()) return;
-        window.history.pushState(null, '', next);
+        if (replace) window.history.replaceState(null, '', next);
+        else window.history.pushState(null, '', next);
         activate(next);
         window.scrollTo(0, 0);
     }
@@ -174,7 +175,7 @@ function ConsoleRoute({actorId}: {actorId: string}) {
         currentPath.current = '/';
         setPath('/');
     }
-    const route = parseWorkflowRoute(path.split('?')[0]);
+    const route = parseWorkflowRoute(path);
     if (route) return <Suspense fallback={<main role="status">正在打开工作流…</main>}>
         <WorkflowPage route={route} actorId={actorId} navigate={navigate} open={open}/>
     </Suspense>;
@@ -2377,7 +2378,7 @@ function Workbench({navigate, returnProjectId, returnWorkflowId, answerTarget, l
                               onTrash={askTrash}
                               onOpenTrash={openTrash}
                               workflowEntry={projectId && <a ref={workflowEntry} href={workflowPath(projectId)}
-                                                           onClick={navigate}>打开工作流</a>}
+                                  onClick={navigate}><Icon name="panel" size={15}/>打开工作流</a>}
                               onRetry={() => retryList(LIST_ACTIVE)}/>
         </MobileNavigation>
 

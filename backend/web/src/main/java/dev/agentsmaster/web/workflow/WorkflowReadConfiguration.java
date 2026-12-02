@@ -1,12 +1,17 @@
 package dev.agentsmaster.web.workflow;
 
+import dev.agentsmaster.persistence.workflow.WorkflowFormatGateRepository;
+import dev.agentsmaster.persistence.workflow.WorkflowProjectRepository;
 import dev.agentsmaster.persistence.workflow.WorkflowReadRepository;
+import dev.agentsmaster.persistence.workflow.WorkflowWriterContext;
+import dev.agentsmaster.persistence.workflow.authority.HostSessionAuthority;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * BE-110 read-only wiring. Use the independently bootstrapped installation identity; an explicit
@@ -14,6 +19,12 @@ import org.springframework.transaction.PlatformTransactionManager;
  */
 @Configuration(proxyBeanMethods = false)
 public class WorkflowReadConfiguration {
+    @Bean
+    public WorkflowProjectRepository workflowProjectRepository(JdbcTemplate jdbc, TransactionTemplate transactions,
+            HostSessionAuthority authority, WorkflowFormatGateRepository gates, WorkflowWriterContext writer) {
+        return new WorkflowProjectRepository(jdbc, transactions, authority, gates, writer);
+    }
+
     @Bean
     public WorkflowReadRepository workflowReadRepository(JdbcTemplate jdbc, PlatformTransactionManager manager) {
         return new WorkflowReadRepository(jdbc, manager);

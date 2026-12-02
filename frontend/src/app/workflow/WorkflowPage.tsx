@@ -1,13 +1,14 @@
-import {useEffect, useRef, useState, type FormEvent} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {HttpError} from '../../api/client';
 import {conversationSnapshot, getRun, type Run} from '../../api/core';
 import {readWorkflowReadiness, WorkflowReadError, type WorkflowReadiness} from '../../api/workflow';
 import {readCandidateQa, type WorkflowQaAssignment} from '../../api/workflow-candidate';
 import {WorkflowView} from './WorkflowView';
 import {WorkflowCommands} from './WorkflowCommands';
+import {WorkflowWorkspace} from './WorkflowWorkspace';
 import {createWorkflowTailer} from './workflow-tailer.mjs';
 import {projectionEntities, type WorkflowEvent, type WorkflowProjectionState, type WorkflowSnapshotEntity} from './workflow-projection.mjs';
-import {knownWorkflowId, validWorkflowId, workflowAnswerPath, workflowPath, type Navigate, type WorkflowRoute} from './workflow-route';
+import {validWorkflowId, workflowAnswerPath, type Navigate, type WorkflowRoute} from './workflow-route';
 import {answerableWorkflowDecisions} from './workflow-answer';
 import {acceptedReceipt, currentWorkspace, scopedExecutionRun, terminalRunOutcome, workflowQualityState,
     type HostSubmission, type WorkflowViewInput} from './workflow-view-model';
@@ -21,56 +22,16 @@ export function WorkflowPage({route, actorId, navigate, open}: {
     route: WorkflowRoute;
     actorId: string;
     navigate: Navigate;
-    open: (path: string) => void;
+    open: (path: string, replace?: boolean) => void;
 }) {
-    const {projectId, workflowId} = route;
-    const title = useRef<HTMLHeadingElement>(null);
-    const [input, setInput] = useState('');
-    const [inputError, setInputError] = useState('');
-    useEffect(() => { title.current?.focus({preventScroll: true}); }, [projectId, workflowId]);
-
-    function openKnown(event: FormEvent) {
-        event.preventDefault();
-        const id = knownWorkflowId(input, projectId);
-        if (!id) {
-            setInputError('请输入当前项目的工作流 UUID 或此 Host 的工作流链接。');
-            return;
-        }
-        setInput('');
-        setInputError('');
-        open(workflowPath(projectId, id));
-    }
-
-    const validProject = validWorkflowId(projectId);
-    return <div className="workflow-page">
-        <section className="workflow-view wf-route-bar" aria-labelledby="workflow-route-title">
-            <nav aria-label="工作流导航">
-                <a className="wf-button" href="/" onClick={navigate}>返回项目与会话</a>
-            </nav>
-            <h1 id="workflow-route-title" tabIndex={-1} ref={title}>{workflowId ? '工作流' : '打开工作流'}</h1>
-            <dl className="wf-route-ids">
-                <div><dt>项目</dt><dd>{projectId}</dd></div>
-                {workflowId && <div><dt>工作流</dt><dd>{workflowId}</dd></div>}
-            </dl>
-            {validProject && <form className="wf-lookup" onSubmit={openKnown}>
-                <label htmlFor="known-workflow">已知工作流 ID 或链接</label>
-                <div className="wf-route-actions">
-                    <input id="known-workflow" value={input} onChange={event => {
-                        setInput(event.target.value);
-                        setInputError('');
-                    }} aria-describedby="workflow-source" autoComplete="off" spellCheck={false} required/>
-                    <button className="wf-button" type="submit">打开工作流</button>
-                </div>
-                <p id="workflow-source">使用 Host 创建回执中的工作流 ID，或项目成员共享的链接。此 Host 未提供项目工作流列表。</p>
-                {inputError && <p role="alert">{inputError}</p>}
-            </form>}
-            {(!validProject || (workflowId && !validWorkflowId(workflowId))) &&
-                <p role="alert">工作流链接中的标识格式无效。</p>}
-        </section>
-        {validProject && workflowId && validWorkflowId(workflowId) &&
-            <WorkflowObject key={`${actorId}/${projectId}/${workflowId}`} projectId={projectId}
-                            workflowId={workflowId} actorId={actorId} navigate={navigate}/>}
-    </div>;
+    const {projectId} = route;
+    if (!validWorkflowId(projectId)) return <main className="workflow-view wf-route-bar">
+        <a className="wf-button" href="/" onClick={navigate}>返回项目与会话</a>
+        <p role="alert">工作流链接无效。</p>
+    </main>;
+    return <WorkflowWorkspace key={`${actorId}/${projectId}`} route={route} actorId={actorId} navigate={navigate} open={open}
+        renderDetail={workflowId => <WorkflowObject key={workflowId} projectId={projectId}
+                                                    workflowId={workflowId} actorId={actorId} navigate={navigate}/>}/>;
 }
 
 function WorkflowObject({projectId, workflowId, actorId, navigate}: {

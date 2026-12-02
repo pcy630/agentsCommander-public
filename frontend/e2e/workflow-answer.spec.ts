@@ -49,6 +49,9 @@ async function server(page: Page, delivery: {receiptDecisionId?: string; settled
         if (p === '/api/auth/session') return json(API_FIXTURES.session);
         if (p === '/api/setup/result') return route.fulfill({status: 401, json: {code: 'UNAUTHENTICATED'}});
         if (p === '/api/workflow-capabilities') return json({schemaVersion: 1, hostId, supportedProtocolVersions: [1], capabilities: []});
+        if (p === `/api/projects/${projectId}/workflows`) return json({items: [workflowId, otherWorkflow]
+            .map(workflowId => ({workflowId, title: workflowId === otherWorkflow ? '另一个工作流' : '工作流',
+                lifecycle: 'ACTIVE', pinned: false, createdAt: '2026-11-30T00:00:00Z'}))});
         if (p.endsWith('/snapshot') && p.includes('/workflows/')) {
             if (p.includes(otherWorkflow)) return json({...base, workflowId: otherWorkflow, items: []});
             return json({...base, items: base.items.map(item => item.kind === 'BINDING'
@@ -227,8 +230,8 @@ test('the late read from the previous workflow cannot add a question to the next
     host.hold();
     await page.goto(path);
     await expect.poll(host.isHeld).toBe(true);
-    await page.getByLabel('已知工作流 ID 或链接').fill(otherWorkflow);
-    await page.getByRole('button', {name: '打开工作流', exact: true}).click();
+    await page.getByRole('link', {name: '返回列表'}).click();
+    await page.getByRole('link', {name: '另一个工作流'}).click();
     await expect(page).toHaveURL(new RegExp(otherWorkflow + '$'));
     await host.release();
     await expect(page.locator('.wf-summary')).toBeVisible();

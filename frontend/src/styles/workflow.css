@@ -4,17 +4,8 @@
   background: var(--surface);
 }
 
-.workflow-page .wf-route-bar,
 .workflow-page .wf-sync {
-  padding-bottom: 12px;
-}
-
-.workflow-page .wf-route-bar h1 {
-  margin-top: 16px;
-}
-
-.workflow-page .wf-sync {
-  padding-top: 8px;
+  padding-block: 8px 12px;
 }
 
 .wf-route-ids {
@@ -113,6 +104,62 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+}
+
+.workflow-page a.wf-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wf-create {
+  max-width: 720px;
+  background: var(--surface-muted);
+}
+
+.wf-create-fields,
+.wf-create-budget {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wf-create-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.wf-create-fields input,
+.wf-create-fields textarea {
+  width: 100%;
+  font-weight: 400;
+}
+
+.wf-create-budget legend {
+  padding: 0 0 6px;
+  color: var(--muted);
+}
+
+.wf-budget-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(122px, 100%), 1fr));
+  gap: 8px;
+}
+
+.wf-button.wf-create-submit {
+  margin-top: 4px;
+  color: var(--surface);
+  background: var(--primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.wf-button.wf-create-submit:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 .wf-commands h2 {
@@ -792,5 +839,179 @@
 @media (prefers-reduced-motion: reduce) {
   .wf-button {
     transition: none;
+  }
+}
+.wf-workspace {
+  display: grid;
+  height: 100dvh;
+  grid-template: "bar bar" auto "feedback feedback" auto "list content" minmax(0, 1fr) / 264px minmax(0, 1fr);
+}
+
+.wf-workspace-bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.wf-list {
+  grid-area: list;
+  overflow: hidden;
+}
+
+.wf-list h1 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.wf-list .conversation-item {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wf-list .conversation-item:hover {
+  background: var(--soft);
+}
+
+.wf-list .conversation-item.selected {
+  background: var(--accent-soft);
+}
+
+.wf-list .conversation-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.wf-list-pin {
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.wf-list .wf-list-project {
+  display: none;
+}
+
+.wf-workspace-content {
+  grid-area: content;
+  min-width: 0;
+  overflow: auto;
+}
+
+.wf-workspace .wf-detail-heading {
+  padding-bottom: 8px;
+}
+
+.wf-detail-heading h1,
+.wf-create h1 {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.wf-detail-heading summary {
+  width: fit-content;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.wf-list-feedback {
+  grid-area: feedback;
+  min-width: 0;
+}
+
+.wf-list-feedback p {
+  margin: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.wf-list-feedback [role="alert"] {
+  color: var(--danger);
+}
+
+.wf-workspace-idle {
+  color: var(--muted);
+}
+
+.wf-trash {
+  border: none;
+  color: var(--text);
+  overflow: auto;
+}
+
+.wf-trash:not([open]) {
+  display: none;
+}
+
+.wf-trash::backdrop {
+  background: rgba(24, 30, 40, .32);
+}
+
+@media (max-width: 700px) {
+  .wf-workspace {
+    grid-template: "feedback" auto "list" minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .wf-workspace-open {
+    grid-template: "bar" auto "feedback" auto "content" minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .wf-workspace:not(.wf-workspace-open) .wf-workspace-bar,
+  .wf-workspace:not(.wf-workspace-open) .wf-workspace-content,
+  .wf-workspace-open .wf-list,
+  .wf-workspace-open .wf-workspace-project {
+    display: none;
+  }
+
+  .wf-list {
+    border-right: 0;
+  }
+
+  .wf-list header {
+    flex-wrap: nowrap;
+    padding: 8px 12px;
+  }
+
+  .wf-list .conversation-list-actions {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+
+  .wf-list .wf-list-project {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    color: inherit;
+  }
+
+  .wf-list-project svg {
+    transform: rotate(180deg);
+  }
+
+  .wf-list h1,
+  .wf-list h2 {
+    flex: 1;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
+  .wf-workspace .wf-workspace-back,
+  .wf-trash .icon-button,
+  .wf-trash .trash-restore {
+    min-height: 44px;
+  }
+
+  .wf-trash .icon-button {
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 400px) {
+  .wf-workspace .wf-budget-inputs {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,5 +1,5 @@
 {
-  "contentSha256": "8292f74259563952955bd8d81bce63535d40fe7945421852d226a2e1cda43d73",
+  "contentSha256": "db246efb3746eccda56821b36ecd810b4729d686a4e32ccc3beb2d14d5fd704c",
   "exporterVersion": "1.0",
   "files": [
     {
@@ -1235,8 +1235,8 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/ManagedExecutionRepository.java",
-      "sha256": "9017e70484111fd6fc849fd990ceeb51a923bb98e31c581786058161b7c92867",
-      "size": 26300
+      "sha256": "0224bce082db02c81b867c0ea48885d1ab9624d5543fd2ab5de3fad51b0fe33f",
+      "size": 26327
     },
     {
       "mode": "100644",
@@ -1259,8 +1259,8 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowCandidateStore.java",
-      "sha256": "2a29d983a73761d70e7362b0e9ab17bd435126bbddd3129a5b985993113a5384",
-      "size": 11286
+      "sha256": "7b80f434f2e3d5cf30548ca449b0dbe4e6ba327a60609050dee3afc40ffcc260",
+      "size": 11336
     },
     {
       "mode": "100644",
@@ -1307,8 +1307,8 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowMailboxStore.java",
-      "sha256": "15365b02d2f3bfefbd719e1e6a8ba6993fb7996b9d72529a9380ded8fa1081a4",
-      "size": 85260
+      "sha256": "a2d2b0584ef47bf67e0b5a50c8062140ac1877b85d1b966596913101871f6df6",
+      "size": 85602
     },
     {
       "mode": "100644",
@@ -1325,8 +1325,14 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowProfilePreparation.java",
-      "sha256": "f9335639516a194bb29b75fd2cfc90963a7cdd286baad06a86e66b637952de3e",
-      "size": 3504
+      "sha256": "49da09129927ffa65aa1e749e2eb46e86c9c9d7a9539ad2522ddad631615577a",
+      "size": 3527
+    },
+    {
+      "mode": "100644",
+      "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowProjectRepository.java",
+      "sha256": "d5f90c50eb65f3568e0af695bf33581126caa6a52cd072d31c57780624ca9c14",
+      "size": 7394
     },
     {
       "mode": "100644",
@@ -1355,8 +1361,8 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowReadRepository.java",
-      "sha256": "87960399f0ca24000f6d989ddb314395fa09cdde140cf42ef78f340d34a44c11",
-      "size": 26577
+      "sha256": "22632f65fc866a2ce6b918403635ce50da613dcd26e16176e79f97cf1e39a09b",
+      "size": 26602
     },
     {
       "mode": "100644",
@@ -1373,8 +1379,8 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowWorkspacePreparation.java",
-      "sha256": "c696acb413b67e5762a66bcbf1d5ac7f5e6bbac7df0e1c7bc9143b1d3147e867",
-      "size": 27814
+      "sha256": "1100fae75b6d6e89f9289416c9dfee03e70f9a3d5f94daa4715ff3dbb56e8a27",
+      "size": 27860
     },
     {
       "mode": "100644",
@@ -1439,8 +1445,8 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/qualification/ProfileQualificationRepository.java",
-      "sha256": "827777d308ab7156d3b7a1c0f742cd8384096b2ea5fc2e81752b2029ca172d59",
-      "size": 14137
+      "sha256": "d9cda5fc83d0abd2955050c8523639929b381cb44b899dc2597de03a53ea3f5a",
+      "size": 14518
     },
     {
       "mode": "100644",
@@ -1888,6 +1894,12 @@
     },
     {
       "mode": "100644",
+      "path": "backend/persistence/src/main/resources/db/migration/V59__workflow_project_list.sql",
+      "sha256": "439a8862cf6c6dfe89edef46b6b46d554786a0074007f3e64c0b4685f6cbaca7",
+      "size": 505
+    },
+    {
+      "mode": "100644",
       "path": "backend/persistence/src/main/resources/db/migration/V5__console_authentication.sql",
       "sha256": "a1ca9ba9460d14df9003e2feda73decbc31dc6434d73a647388771e8532bda77",
       "size": 1430
@@ -2099,7 +2111,7 @@
     {
       "mode": "100644",
       "path": "backend/persistence/src/test/java/dev/agentsmaster/persistence/archive/LegacyArchiveImportIT.java",
-      "sha256": "0716507eaaa2fab906bf6f559e0bae766456817d816735d4d74a3f786262557e",
+      "sha256": "9404d3a324edf205f823fe17c2799fa63ad0ecf6705df8c855002150829c82b7",
       "size": 24589
     },
     {
@@ -3155,8 +3167,8 @@
     {
       "mode": "100644",
       "path": "backend/web/pom.xml",
-      "sha256": "76e22c6d33b49240db8c5fbc7882308086caa1a6c967c9c46e261161d2cefaa3",
-      "size": 2040
+      "sha256": "5bac9e807dd96ea82ee821ee6069ce231aefa01b6c4e70db2006d93e27af00c7",
+      "size": 2356
     },
     {
       "mode": "100644",
@@ -3275,14 +3287,14 @@
     {
       "mode": "100644",
       "path": "backend/web/src/main/java/dev/agentsmaster/web/ReleaseConfiguration.java",
-      "sha256": "99a91ef5e9ecc474f6dce6c6b3f1c89337686be04ec5c79cd63e21181b691aa0",
-      "size": 1165
+      "sha256": "1274d374d8aa7e69af39b60a30593a3580ecec8a7520e6435e564accb875128e",
+      "size": 2114
     },
     {
       "mode": "100644",
       "path": "backend/web/src/main/java/dev/agentsmaster/web/SecurityConfiguration.java",
-      "sha256": "85efcae33b1452aded2e07690428262a0f4257dac4fceea679ce41ba3cf840f4",
-      "size": 14544
+      "sha256": "4f9cc93fa5e289553fa36b3641dc18fcb211eadd16a383737541704535cdf030",
+      "size": 14570
     },
     {
       "mode": "100644",
@@ -3658,6 +3670,12 @@
     },
     {
       "mode": "100644",
+      "path": "backend/web/src/main/java/dev/agentsmaster/web/workflow/WorkflowProjectController.java",
+      "sha256": "cfbb64c22e1df8b31744c6f2f8ed4cc0beeef7521af7c8050e9828cb909910b3",
+      "size": 5604
+    },
+    {
+      "mode": "100644",
       "path": "backend/web/src/main/java/dev/agentsmaster/web/workflow/WorkflowQualificationConfiguration.java",
       "sha256": "6df74405a3a05dccc3488133fb42358c52b4bab0776329ed650404b12540f1e9",
       "size": 2883
@@ -3671,8 +3689,8 @@
     {
       "mode": "100644",
       "path": "backend/web/src/main/java/dev/agentsmaster/web/workflow/WorkflowReadConfiguration.java",
-      "sha256": "e9df931d8df19ed3d068efa94152de70f4b086270487bb56eaa46f85979addfa",
-      "size": 1814
+      "sha256": "eda0661cba651bc0d592a93b490cf5a59728e7f47b73bef1c28b1d3b9ab8d819",
+      "size": 2511
     },
     {
       "mode": "100644",
@@ -3947,8 +3965,8 @@
     {
       "mode": "100644",
       "path": "backend/web/src/test/java/dev/agentsmaster/web/WorkflowCommandHttpIT.java",
-      "sha256": "f3d423b19a17a7e3f07144dc13138c068cde3a8386ca7112cbd42d04b18107d2",
-      "size": 85649
+      "sha256": "d9cdd445c1a331ae3c2226ad9c80251076bca7c7de479ef7cf820f76fa0ed901",
+      "size": 92843
     },
     {
       "mode": "100644",
@@ -4247,13 +4265,13 @@
     {
       "mode": "100644",
       "path": "contracts/openapi.yaml",
-      "sha256": "1db01740f151983f8fd3b355211d178821d353b21fdcf01ac8ec7bafc2864c4f",
-      "size": 329535
+      "sha256": "acc48f1752573a4d8b19c1c8542936a034a520bea44e04bf228386849cfdd42c",
+      "size": 343160
     },
     {
       "mode": "100644",
       "path": "contracts/release-contract.json",
-      "sha256": "ae2e8ff3aafcf88ab9daf56d675740a52531dc7679c301714c4e0b6a26a58ebb",
+      "sha256": "efd5c0abec154205c27fa951add1685c03c1a031186f289c51b0a59e4c076c26",
       "size": 110
     },
     {
@@ -4265,7 +4283,7 @@
     {
       "mode": "100644",
       "path": "dependencies.lock.json",
-      "sha256": "292ea522a24079f21efba0c1b25e2716d05b46dbacd06270da1429e8e4b8d262",
+      "sha256": "26ee227ecd0dd972daa131be6e437bf403993a79075b48d8e1975a3fc04fce0b",
       "size": 2673
     },
     {
@@ -4433,14 +4451,26 @@
     {
       "mode": "100644",
       "path": "frontend/e2e/workflow-answer.spec.ts",
-      "sha256": "ead7c48fd4b2d36b131b3d708b3f7807623743314fc1feff9d0423d05cdc2717",
-      "size": 18049
+      "sha256": "392ae8a0af892a25fa4f20e233b911a52e7e0089459bf531bcdd5a86a69dce67",
+      "size": 18341
     },
     {
       "mode": "100644",
       "path": "frontend/e2e/workflow-candidate.spec.ts",
       "sha256": "018ef6443fa262d42dff13291acad4fa8751d1dba25aa13955a34553f71781bf",
       "size": 22909
+    },
+    {
+      "mode": "100644",
+      "path": "frontend/e2e/workflow-create.spec.ts",
+      "sha256": "c66646659eec6d39e1884673cb6e65f0c547f7a6797c471d35963dab2850622c",
+      "size": 11793
+    },
+    {
+      "mode": "100644",
+      "path": "frontend/e2e/workflow-list.spec.ts",
+      "sha256": "6642325a6546f3e55b4f2429e6c6154cca2eb57511c5c7b9c1e3fe095b48a3c5",
+      "size": 14692
     },
     {
       "mode": "100644",
@@ -4451,8 +4481,8 @@
     {
       "mode": "100644",
       "path": "frontend/e2e/workflow-message-queue.spec.ts",
-      "sha256": "5f9c169df761efe39496f4ca4e7de56c5caa434dc5f981151f33265f471fc7c3",
-      "size": 21849
+      "sha256": "86d9ac1dc06e17cca104aa8e2076597627748c04ad8fc58a274ad977adf97338",
+      "size": 22213
     },
     {
       "mode": "100644",
@@ -4919,8 +4949,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/api/generated/contracts.ts",
-      "sha256": "3fe3d1e62baac322fc92138d9ec02e4b3e45c3efcfd75e00ee1a2ac5268dcdc1",
-      "size": 217846
+      "sha256": "f6c02e7c55301a03bd04646ba9f1dff17cd0f506c06773715ac7da863120ea88",
+      "size": 231101
     },
     {
       "mode": "100644",
@@ -4984,6 +5014,12 @@
     },
     {
       "mode": "100644",
+      "path": "frontend/src/api/workflow-list.ts",
+      "sha256": "a6d0b8cf19041e497b66828ec39e2e85e220bdb18c41ea528b0e0b7536f156b0",
+      "size": 2622
+    },
+    {
+      "mode": "100644",
       "path": "frontend/src/api/workflow-runtime-schema.d.mts",
       "sha256": "8e89550bdc79e732646092b7c629526c87698c254f9108182fe7477a4e4bf12a",
       "size": 151
@@ -4991,8 +5027,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/api/workflow-runtime-schema.mjs",
-      "sha256": "25721201faddca17700bed14bd5fe8304d8640ba3cb2cd64f11aecf9ae845676",
-      "size": 99642
+      "sha256": "2b979423de15ce6b5dea0ad17fe8b1eda818bb4b714b39c10d13f4af0a60411a",
+      "size": 100359
     },
     {
       "mode": "100644",
@@ -5015,8 +5051,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/api/workflow-runtime-validators.mjs",
-      "sha256": "018e835d383bcb807ad3ca3abb5bdbaaf7d9c48cdcea7d26436a834aaa5bd37c",
-      "size": 889241
+      "sha256": "54476d20874ae55e50474616e5c1c9277cb5055db4127eee00439e8d58c18059",
+      "size": 889958
     },
     {
       "mode": "100644",
@@ -5039,8 +5075,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/app/App.tsx",
-      "sha256": "ca4a6f976726fe0a169141c4b83edb7dc567c96a0995a813250c18f9d6720b75",
-      "size": 145972
+      "sha256": "0dfa6ea54bc9a0db6a9dea799ab3a66b84a8c979346612d37a90c55d2a31d199",
+      "size": 146009
     },
     {
       "mode": "100644",
@@ -5495,14 +5531,26 @@
     {
       "mode": "100644",
       "path": "frontend/src/app/workflow/WorkflowCommands.tsx",
-      "sha256": "e289cde4fd64b8fd0c7388210e97b6f4ae92884351b482755bc6796ee0e8f3b4",
-      "size": 19184
+      "sha256": "ba9d52c36f54d841349c19a9284b5e4fbb2521498f12f609ebbafcaa04a2ab57",
+      "size": 18571
+    },
+    {
+      "mode": "100644",
+      "path": "frontend/src/app/workflow/WorkflowCreate.tsx",
+      "sha256": "33baaa1665e6589fdac83d20408128e82a37f9d2d6cdafaabaae10bf0a4e9c6b",
+      "size": 12447
+    },
+    {
+      "mode": "100644",
+      "path": "frontend/src/app/workflow/WorkflowList.tsx",
+      "sha256": "25597c854e145d4c6e659903d550e6d8b050012290e3a1d844404cc1fe1f5618",
+      "size": 7745
     },
     {
       "mode": "100644",
       "path": "frontend/src/app/workflow/WorkflowPage.tsx",
-      "sha256": "46da4abb9be822e1ce190cb09cbe33e5df801739a2f8259fe4ec8ac1f4f54b86",
-      "size": 25280
+      "sha256": "f25afdac1cb5b8d7ed5bcffd13e976bf875f5ca8e3c8ca6b55e7e45f821383be",
+      "size": 23255
     },
     {
       "mode": "100644",
@@ -5513,8 +5561,20 @@
     {
       "mode": "100644",
       "path": "frontend/src/app/workflow/WorkflowView.tsx",
-      "sha256": "ca5764079598d59752534bba5b27ad1d6345246bd84c361f51214adff235b9bc",
-      "size": 7057
+      "sha256": "94ee01c694a4138612eb29558099d4dde1305e7ed013ae2a616a1019784510a5",
+      "size": 7191
+    },
+    {
+      "mode": "100644",
+      "path": "frontend/src/app/workflow/WorkflowWorkspace.tsx",
+      "sha256": "8dac3dc61f00fcf6037fa7e54d717f3d2cde1dcfa773b661373590452a2a6be6",
+      "size": 14625
+    },
+    {
+      "mode": "100644",
+      "path": "frontend/src/app/workflow/useWorkflowIndex.ts",
+      "sha256": "76b47ed76307e59008e96b237f9a481c130f38424744b7a369a2ef43f084a3c3",
+      "size": 1517
     },
     {
       "mode": "100644",
@@ -5525,14 +5585,14 @@
     {
       "mode": "100644",
       "path": "frontend/src/app/workflow/workflow-command.d.mts",
-      "sha256": "2d4b3271c793cae3d1e72ec335754c4ce207ec8f914257f1d0e0afa7291e8ce7",
-      "size": 3089
+      "sha256": "b93ed888506fc5f62f92cd5411fdfd63f5c56cd5d541b957e8417cc58159a4cc",
+      "size": 3153
     },
     {
       "mode": "100644",
       "path": "frontend/src/app/workflow/workflow-command.mjs",
-      "sha256": "f074b09d0edf45c47ed3b64b3646d0ed1f6c39f991a7d7079121a88406b316f0",
-      "size": 16811
+      "sha256": "93087fc9bb01a54aea1a9ba6708f0b972abb6a2afd541dce14e985d5b0264c83",
+      "size": 17428
     },
     {
       "mode": "100644",
@@ -5573,8 +5633,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/app/workflow/workflow-route.ts",
-      "sha256": "a7068fb8be56606964892395d25fedb884cdcd1339347cf4c763b3bdac3197ee",
-      "size": 2285
+      "sha256": "de0c53414c6eb0e8a29ff3d4bb9564dfc15829b7eaf05bbc6eb9e28b943f5403",
+      "size": 1860
     },
     {
       "mode": "100644",
@@ -5615,8 +5675,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/styles/layout.css",
-      "sha256": "34cab9a9956f4dcf1cd5242c7c5d01e08e447c3813dc67b07c5b775447a839df",
-      "size": 39235
+      "sha256": "9c7250a4715ce71038051acb40592c84ae9c318484eba0b04f53692a80328b4d",
+      "size": 39613
     },
     {
       "mode": "100644",
@@ -5639,8 +5699,8 @@
     {
       "mode": "100644",
       "path": "frontend/src/styles/workflow.css",
-      "sha256": "0d27907b0b0d0b65ecafffbe44d22ab0831e3e58f5e89c7180671bed90e8ed70",
-      "size": 13095
+      "sha256": "622c19f48ddf86590a903a0ad65b3a08cd2be5854f5c0e646abba5247c72a0bc",
+      "size": 16844
     },
     {
       "mode": "100644",
@@ -5717,7 +5777,7 @@
     {
       "mode": "100644",
       "path": "ops/docker/.env.example",
-      "sha256": "a5f79efb01a6372e16e28102bb276e85003e8bee1e247eef6fbebdae6d4135b8",
+      "sha256": "0cf2f5beafc664e81ab2e9f41ea13e1078427115dd30484ebfb48e08b6ec5832",
       "size": 5409
     },
     {
@@ -5837,8 +5897,8 @@
     {
       "mode": "100644",
       "path": "ops/docker/images.lock.json",
-      "sha256": "759b2d8e6133872ed84ccb5f21054fdb3a05bf5bf70a8d000a9a1265b64d18a2",
-      "size": 3205
+      "sha256": "bb06d931f5b1424ef7bb42c8e8e96431029582794a33190e5c48ac2e0eea71ca",
+      "size": 3214
     },
     {
       "mode": "100755",
@@ -5885,8 +5945,8 @@
     {
       "mode": "100644",
       "path": "ops/docker/install/test_install.py",
-      "sha256": "1b262e1e659b2f669e80735d3d15d81be0c1a0a86785feb0a29da9a58126af7f",
-      "size": 24947
+      "sha256": "6379ab41ed5d5c52c681a6f2f7dfbad8672309d1ec76080cb93cb4094e453f39",
+      "size": 24979
     },
     {
       "mode": "100644",
@@ -6059,8 +6119,8 @@
     {
       "mode": "100644",
       "path": "ops/opensource/manifest.json",
-      "sha256": "531d75f739c1a91a61b7d7c68c71bd23697c49736d88d131cfd673e82cc084cc",
-      "size": 301170
+      "sha256": "9835bee93c876b5b4939de258f01a02e41f16d639a19921ff4fa473f0226cb13",
+      "size": 303679
     },
     {
       "mode": "100644",
@@ -6270,7 +6330,7 @@
   "rules": {
     "path": "ops/opensource/manifest.json",
     "policyVersion": "public-source-v58-first-release",
-    "sha256": "531d75f739c1a91a61b7d7c68c71bd23697c49736d88d131cfd673e82cc084cc"
+    "sha256": "9835bee93c876b5b4939de258f01a02e41f16d639a19921ff4fa473f0226cb13"
   },
   "schemaVersion": 1
 }

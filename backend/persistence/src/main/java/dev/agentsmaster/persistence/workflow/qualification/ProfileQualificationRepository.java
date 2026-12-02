@@ -61,6 +61,11 @@ public final class ProfileQualificationRepository {
         noOuterTransaction();
         return Boolean.TRUE.equals(transactions.execute(status->{
             new ConversationRepository(jdbc).shareProjectLifecycle(key.projectId());
+            var visible = jdbc.queryForList("""
+                select workflow_id from wf_workflow
+                where host_id=? and project_id=? and workflow_id=? and deleted_at is null for update
+                """, UUID.class, key.installationId(), key.projectId(), key.workflowId());
+            if (visible.isEmpty()) throw new IllegalStateException("PROFILE_NOT_FOUND");
             executionMutation.accept(key);requireCurrent(key);
             boolean inserted=jdbc.update("""
                 insert into wf_profile_qualification_probe(probe_id,project_id,workflow_id,profile_id,host_id,key_sha256,profile_key,producer_id)

@@ -255,8 +255,8 @@ class LegacyArchiveImportIT {
 
             migrate(temporary.source(), temporary.name(), null);
 
-            assertEquals(58, schemaVersion(temporary.jdbc(), temporary.name()),
-                "V58 must be the current schema head");
+            assertEquals(59, schemaVersion(temporary.jdbc(), temporary.name()),
+                "V59 must be the current schema head");
             assertEquals(List.of("run_id", "attachment_id"),
                 primaryKeyColumns(temporary.jdbc(), temporary.name()),
                 "the attachment identity is the (run_id, attachment_id) reference");

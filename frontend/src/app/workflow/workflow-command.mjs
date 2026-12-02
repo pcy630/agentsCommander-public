@@ -23,6 +23,20 @@ export const RECEIPT = 'RECEIPT';
 
 export const COMMAND_STORAGE_PREFIX = 'am.workflow-commands.';
 
+export function workflowActorStorage(actorId) {
+    const prefix = `workflow-ui:${actorId}:`;
+    const prefixKey = key => prefix + key;
+    // The controller uses keyed access only. Keep drafts and receipts scoped to the signed-in actor.
+    return {
+        getItem: key => window.sessionStorage.getItem(prefixKey(key)),
+        setItem: (key, value) => window.sessionStorage.setItem(prefixKey(key), value),
+        removeItem: key => window.sessionStorage.removeItem(prefixKey(key)),
+        clear: () => { throw new Error('Scoped storage requires a key'); },
+        key: () => null,
+        length: 0,
+    };
+}
+
 export class CommandStorageError extends Error {
     constructor(message, options = {}) {
         super(message, options.cause === undefined ? undefined : {cause: options.cause});

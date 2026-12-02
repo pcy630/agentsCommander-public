@@ -3799,6 +3799,459 @@
       }
     }
   },
+  "/api/projects/{projectId}/workflows": {
+    "get": {
+      "operationId": "listProjectWorkflows",
+      "summary": "List the project workflows",
+      "description": "Active view sorts pinned rows first, then descending creation time, then ascending workflow ID. Trash sorts by descending deletion time and ascending workflow ID.",
+      "security": [
+        {
+          "sessionCookie": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "view",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "active",
+              "trash"
+            ],
+            "default": "active"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Workflows for this project and Host",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectWorkflowList"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Administrator session required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Forbidden or request failed the console CSRF/origin check",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Project or workflow is outside the request scope, missing, or in the trash for pin requests",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Workflow storage or writer gate is unavailable",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/projects/{projectId}/workflows/{workflowId}": {
+    "delete": {
+      "operationId": "trashProjectWorkflow",
+      "summary": "Move a workflow to the trash",
+      "description": "Requires a stopped workflow with no outstanding work. Leaves the workflow, receipts and history intact. A retry while already in the trash returns 204.",
+      "security": [
+        {
+          "sessionCookie": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "workflowId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "X-CSRF-Token",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        {
+          "name": "Origin",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Configured console origin; supplied by the browser."
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "Workflow is in the trash"
+        },
+        "400": {
+          "description": "Invalid request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Administrator session required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Forbidden or request failed the console CSRF/origin check",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Project or workflow is outside the request scope, missing, or in the trash for pin requests",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Workflow has unfinished work. Reason code WORKFLOW_BUSY",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Workflow storage or writer gate is unavailable",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/projects/{projectId}/workflows/{workflowId}/pin": {
+    "put": {
+      "operationId": "setProjectWorkflowPinned",
+      "summary": "Set the pin state explicitly",
+      "description": "An identical retry leaves the existing state unchanged. The workflow must be in the active list.",
+      "security": [
+        {
+          "sessionCookie": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "workflowId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "X-CSRF-Token",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        {
+          "name": "Origin",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Configured console origin; supplied by the browser."
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Workflow in the project",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectWorkflowListItem"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Administrator session required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Forbidden or request failed the console CSRF/origin check",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Project or workflow is outside the request scope, missing, or in the trash for pin requests",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Workflow storage or writer gate is unavailable",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectWorkflowPin"
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/projects/{projectId}/workflows/{workflowId}/restore": {
+    "post": {
+      "operationId": "restoreProjectWorkflow",
+      "summary": "Restore a workflow to the active list",
+      "description": "Restores visibility and the saved pin state without activating the workflow. A retry after restoration returns the active item.",
+      "security": [
+        {
+          "sessionCookie": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "workflowId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "X-CSRF-Token",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        {
+          "name": "Origin",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Configured console origin; supplied by the browser."
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Workflow in the project",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectWorkflowListItem"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Administrator session required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Forbidden or request failed the console CSRF/origin check",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Project or workflow is outside the request scope, missing, or in the trash for pin requests",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Workflow storage or writer gate is unavailable",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/api/projects/{projectId}/workflows/{workflowId}/commands": {
     "post": {
       "operationId": "submitWorkflowCommand",
@@ -11456,6 +11909,78 @@
       "bindingGeneration"
     ],
     "additionalProperties": true
+  },
+  "ProjectWorkflowListItem": {
+    "type": "object",
+    "properties": {
+      "workflowId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "lifecycle": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "READY",
+          "ACTIVE",
+          "CANCELLING",
+          "ENDED"
+        ]
+      },
+      "pinned": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "deletedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "workflowId",
+      "title",
+      "lifecycle",
+      "pinned",
+      "createdAt"
+    ]
+  },
+  "ProjectWorkflowList": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ProjectWorkflowListItem"
+        }
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
+  "ProjectWorkflowPin": {
+    "type": "object",
+    "properties": {
+      "pinned": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "pinned"
+    ],
+    "additionalProperties": false
   },
   "WorkflowError": {
     "type": "object",

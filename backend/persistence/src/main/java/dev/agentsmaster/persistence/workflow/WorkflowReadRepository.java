@@ -354,7 +354,7 @@ public final class WorkflowReadRepository {
                    w.lifecycle,w.outcome,w.phase,w.recovery,w.dispatch_paused,w.entity_revision,w.workflow_seq,g.state
             from wf_workflow w
             join wf_authorization_grant g on g.grant_id=w.grant_id and g.project_id=w.project_id and g.goal_id=w.goal_id
-            where w.workflow_id=? and w.project_id=?
+            where w.workflow_id=? and w.project_id=? and w.deleted_at is null
             """, (rs, n) -> new WorkflowRow(rs.getObject("host_id", UUID.class), rs.getObject("project_id", UUID.class),
             rs.getObject("workflow_id", UUID.class), rs.getObject("goal_id", UUID.class), rs.getObject("grant_id", UUID.class),
             rs.getObject("budget_scope_id", UUID.class), rs.getObject("predecessor_id", UUID.class),

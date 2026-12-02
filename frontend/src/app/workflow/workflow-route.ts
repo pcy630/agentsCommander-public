@@ -2,7 +2,7 @@ import type {MouseEvent} from 'react';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export type WorkflowRoute = {projectId: string; workflowId: string | null};
+export type WorkflowRoute = {projectId: string; workflowId: string | null; creating: boolean};
 export type Navigate = (event: MouseEvent<HTMLAnchorElement>) => void;
 export type WorkflowAnswerTarget = {projectId: string; conversationId: string; runId: string; decisionId: string};
 
@@ -27,24 +27,13 @@ export function workflowPath(projectId: string, workflowId?: string): string {
 }
 
 export function parseWorkflowRoute(path: string): WorkflowRoute | null {
-    const match = /^\/projects\/([^/]*)\/workflows(?:\/([^/]+))?\/?$/.exec(path);
-    return match ? {projectId: match[1].toLowerCase(), workflowId: match[2]?.toLowerCase() ?? null} : null;
+    const [pathname, search] = path.split('?');
+    const match = /^\/projects\/([^/]*)\/workflows(?:\/([^/]+))?\/?$/.exec(pathname);
+    if (!match) return null;
+    return {projectId: match[1].toLowerCase(), workflowId: match[2]?.toLowerCase() ?? null,
+        creating: !match[2] && new URLSearchParams(search).get('create') === '1'};
 }
 
 export function validWorkflowId(value: string): boolean {
     return UUID.test(value);
-}
-
-export function knownWorkflowId(input: string, projectId: string): string | null {
-    const value = input.trim();
-    if (validWorkflowId(value)) return value.toLowerCase();
-    try {
-        const url = new URL(value, window.location.origin);
-        const route = parseWorkflowRoute(url.pathname);
-        if (url.origin === window.location.origin && route?.projectId === projectId
-            && route.workflowId && validWorkflowId(route.workflowId)) return route.workflowId;
-    } catch {
-        // Invalid links stay in the current project and can be edited.
-    }
-    return null;
 }

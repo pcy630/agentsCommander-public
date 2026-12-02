@@ -65,8 +65,8 @@
     },
     {
       "what": "postgres schema head",
-      "version": "58",
-      "source": "backend/persistence/src/main/resources/db/migration, consumed as AGENTSMASTER_RELEASE_EXPECTED_SCHEMA_VERSION",
+      "version": "59",
+      "source": "contracts/release-contract.json, matching the Flyway head and consumed as AGENTSMASTER_RELEASE_EXPECTED_SCHEMA_VERSION",
       "build_arg": null
     }
   ]

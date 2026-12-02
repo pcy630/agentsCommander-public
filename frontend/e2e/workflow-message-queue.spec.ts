@@ -91,6 +91,11 @@ async function host(page: Page, initial: S['SnapshotEntity'][], {withoutWorkflow
             return route.fulfill({json: {runId: executeTurn.runId, projectId, conversationId: otherId, state: 'ENDED',
                 endReason: 'CANCELLED', nativeOutcome: 'stop_confirmed', stoppedAt: '2026-11-29T00:00:00Z'}});
         }
+        if (url.pathname === `/api/projects/${projectId}/workflows`) return route.fulfill({
+            json: {items: [workflowId, otherId].map(workflowId => ({workflowId,
+                title: workflowId === otherId ? '另一个工作流' : '工作流', lifecycle: 'ACTIVE',
+                pinned: false, createdAt: '2026-11-30T00:00:00Z'}))},
+        });
         if (url.pathname === endpoint + '/snapshot') {
             const items = id === otherId ? [] : [
                 ...base.items.flatMap((entity): S['SnapshotEntity'][] => {
@@ -164,7 +169,7 @@ test('unclaimed terminal cancellation with complete evidence needs no run stop',
     await page.goto(path);
     await expect(page.locator('.wf-hero')).toContainText('工作流已取消；执行未启动');
     await expect(page.locator('[data-fact="execution"]')).toContainText('无需停止运行');
-    await expect(page.locator('main.workflow-view')).not.toContainText('停止尚未确认');
+    await expect(page.getByRole('region', {name: '工作流', exact: true})).not.toContainText('停止尚未确认');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -240,8 +245,8 @@ test('fresh deep link scopes each message independently, including missing workf
     await expect(row(page)).toContainText('Host 当前额度不足');
     await expect(row(page, unrelated.messageId)).not.toContainText('额度不足');
     await expect(row(page, alien.messageId)).toHaveCount(0);
-    await page.getByLabel('已知工作流 ID 或链接').fill(otherId);
-    await page.getByRole('button', {name: '打开工作流', exact: true}).click();
+    await page.getByRole('link', {name: '返回列表'}).click();
+    await page.getByRole('link', {name: '另一个工作流'}).click();
     await expect(page).toHaveURL(new RegExp(otherId + '$'));
     await expect(queue(page)).toHaveCount(0);
 });

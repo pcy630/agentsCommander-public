@@ -54,7 +54,7 @@ public final class WorkflowCandidateStore {
             join wf_managed_execution_closeout c using(run_id)
             join wf_managed_terminal_effect e using(run_id)
             join task_run r using(run_id)
-            where i.project_id=? and i.workflow_id=? and mr.result_id=?
+            where i.project_id=? and i.workflow_id=? and mr.result_id=? and w.deleted_at is null
               and a.lifecycle='ENDED' and a.outcome='COMPLETED' and a.execution_closed
               and t.lifecycle in ('REVIEW_PENDING','ENDED') and e.stop_consumed_at is not null
               and r.state='ENDED' and r.end_reason='COMPLETED' and r.output_complete
@@ -175,7 +175,7 @@ public final class WorkflowCandidateStore {
         return """
              select %s
              from wf_candidate_revision c join wf_workflow w using(workflow_id)
-             where w.project_id=? and c.workflow_id=? and c.result_id=? and c.revision=?
+             where w.project_id=? and c.workflow_id=? and c.result_id=? and c.revision=? and w.deleted_at is null
              """.formatted(columns);
     }
 

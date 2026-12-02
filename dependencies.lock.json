@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "projectVersion": "0.1.0",
   "release": {
-    "expectedSchemaVersion": 58,
+    "expectedSchemaVersion": 59,
     "helperApiVersion": 3
   },
   "inputs": [
@@ -44,11 +44,11 @@
     },
     {
       "path": "backend/web/pom.xml",
-      "sha256": "76e22c6d33b49240db8c5fbc7882308086caa1a6c967c9c46e261161d2cefaa3"
+      "sha256": "5bac9e807dd96ea82ee821ee6069ce231aefa01b6c4e70db2006d93e27af00c7"
     },
     {
       "path": "contracts/release-contract.json",
-      "sha256": "ae2e8ff3aafcf88ab9daf56d675740a52531dc7679c301714c4e0b6a26a58ebb"
+      "sha256": "efd5c0abec154205c27fa951add1685c03c1a031186f289c51b0a59e4c076c26"
     },
     {
       "path": "contracts/tooling-lock.json",

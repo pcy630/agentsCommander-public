@@ -80,11 +80,26 @@ pre {
   padding: 0 12px;
 }
 .conversation-workflow-entry a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 8px;
-  color: var(--accent);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.conversation-workflow-entry a:hover {
+  background: var(--soft);
+  border-color: var(--line-strong);
+}
+.conversation-workflow-entry a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Shell: projects | conversations | conversation [| changes] */

@@ -3,13 +3,20 @@ package dev.agentsmaster.web;
 import dev.agentsmaster.domain.workflow.WorkflowFoundation.*;
 import dev.agentsmaster.domain.workflow.WorkflowStateService;
 import dev.agentsmaster.persistence.ProjectRepository;
+import dev.agentsmaster.persistence.workflow.WorkflowFormatGateRepository;
 import dev.agentsmaster.persistence.workflow.WorkflowJcs;
 import dev.agentsmaster.persistence.workflow.WorkflowInboxCapacity;
 import dev.agentsmaster.persistence.workflow.WorkflowInboxCapacity.Limits;
 import dev.agentsmaster.persistence.workflow.WorkflowMailboxStore;
+import dev.agentsmaster.persistence.workflow.WorkflowProjectRepository;
+import dev.agentsmaster.persistence.workflow.WorkflowReadRepository;
 import dev.agentsmaster.persistence.workflow.WorkflowRepository;
+import dev.agentsmaster.persistence.workflow.WorkflowWriterContext;
 import dev.agentsmaster.web.workflow.WorkflowCommandConfiguration;
 import dev.agentsmaster.web.workflow.WorkflowCommandController;
+import dev.agentsmaster.web.workflow.WorkflowProjectController;
+import dev.agentsmaster.web.workflow.WorkflowReadController;
+import dev.agentsmaster.web.workflow.WorkflowReadService;
 import dev.agentsmaster.persistence.workflow.authority.JdbcSessionHostSessionAuthority;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -74,6 +81,8 @@ class WorkflowCommandHttpIT {
     static Path work,key;
     static Tomcat tomcat;
     static int port;
+    static UUID legacyProject, legacyDraft;
+    static final String LEGACY_DRAFT_TITLE = "Draft saved before the project list migration";
     UUID project,goal,grant,budget,workflow,host,profile,binding,actor,task,attempt;
     int baseEvent,baseOutbox;
     long baseSeq;
@@ -81,8 +90,8 @@ class WorkflowCommandHttpIT {
 
     @Configuration(proxyBeanMethods=false) @EnableWebMvc
     public static class TestMvc {
-        @Bean WorkflowCommandController commands(org.springframework.beans.factory.ListableBeanFactory beans) {
-            return new WorkflowCommandController(store, new WorkflowCommandConfiguration.Policy() {
+        @Bean WorkflowCommandConfiguration.Policy workflowPolicy(org.springframework.beans.factory.ListableBeanFactory beans) {
+            return new WorkflowCommandConfiguration.Policy() {
                 @Override public WorkflowMailboxStore.HostPolicy current() {
                     return new WorkflowMailboxStore.HostPolicy(qualified.get(), qualified.get());
                 }
@@ -91,7 +100,20 @@ class WorkflowCommandHttpIT {
                     return new dev.agentsmaster.web.workflow.WorkflowQualificationPolicy(
                         registrationEnabled.get(), null, null, beans, jdbc).registration();
                 }
-            });
+            };
+        }
+        @Bean WorkflowCommandController commands(WorkflowCommandConfiguration.Policy policy) {
+            return new WorkflowCommandController(store, policy);
+        }
+        @Bean WorkflowProjectController projectWorkflows() {
+            return new WorkflowProjectController(new WorkflowProjectRepository(jdbc, tx,
+                new JdbcSessionHostSessionAuthority(jdbc), new WorkflowFormatGateRepository(jdbc),
+                WorkflowWriterContext.bootstrap(jdbc)));
+        }
+        @Bean WorkflowReadController workflowReads(WorkflowCommandConfiguration.Policy policy) {
+            var repository = new WorkflowReadRepository(jdbc, tx.getTransactionManager());
+            return new WorkflowReadController(new WorkflowReadService(repository, policy, Clock.systemUTC(),
+                WorkflowWriterContext.bootstrap(jdbc).hostId().toString(), 300));
         }
     }
 
@@ -109,7 +131,10 @@ class WorkflowCommandHttpIT {
         assertTrue(schema.matches("be102_[0-9a-f]{32}")); admin.execute("create schema "+schema);
         applicationName="be102_"+UUID.randomUUID().toString().replace("-","");
         data=new DriverManagerDataSource(url+"?currentSchema="+schema+"&ApplicationName="+applicationName,user,password); jdbc=new JdbcTemplate(data);
-        Flyway.configure().dataSource(data).schemas(schema).defaultSchema(schema).load().migrate();
+        var migrations = Flyway.configure().dataSource(data).schemas(schema).defaultSchema(schema);
+        migrations.target("58").load().migrate();
+        seedLegacyDraft();
+        migrations.target("latest").load().migrate();
         tx=new TransactionTemplate(new DataSourceTransactionManager(data)); sessions=new JdbcIndexedSessionRepository(jdbc,tx);
         work=Files.createDirectories(Path.of("target","workflow-http",schema).toAbsolutePath());
         key=Files.createTempFile("be102-fixture-key-",".bin"); Files.write(key,TotpService.random(32));
@@ -118,6 +143,28 @@ class WorkflowCommandHttpIT {
         try(ServerSocket socket=new ServerSocket(0,1,java.net.InetAddress.getByName("127.0.0.1"))) { port=socket.getLocalPort(); }
         origin="http://127.0.0.1:"+port;
         startServer();
+    }
+
+    private static void seedLegacyDraft() {
+        legacyProject = id();
+        legacyDraft = id();
+        UUID goal = id(), grant = id(), budget = id();
+        new ProjectRepository(jdbc).insert(legacyProject, "legacy fixture", "/fixture/" + legacyProject,
+            null, "codex", null);
+        jdbc.update("insert into wf_goal_lineage(goal_id,project_id,title,acceptance_reference) values (?,?,?,?)",
+            goal, legacyProject, "Original goal title", "fixture:acceptance");
+        jdbc.update("""
+            insert into wf_authorization_grant(grant_id,project_id,goal_id,approved_by,approved_scope)
+            values (?,?,?,'fixture','fixture')
+            """, grant, legacyProject, goal);
+        jdbc.update("""
+            insert into wf_budget_scope(budget_scope_id,project_id,goal_id,grant_id,max_calls,max_attempts,
+                max_tasks,max_wall_seconds,max_artifact_bytes) values (?,?,?,?,10,5,5,3600,1000)
+            """, budget, legacyProject, goal, grant);
+        jdbc.update("""
+            insert into wf_workflow(workflow_id,project_id,host_id,goal_id,grant_id,budget_scope_id,title,lifecycle,phase,recovery)
+            select ?,?,host_id,?,?,?,?,'DRAFT','PREPARATION','NONE' from wf_host_installation where singleton
+            """, legacyDraft, legacyProject, goal, grant, budget, LEGACY_DRAFT_TITLE);
     }
 
     static void startServer() throws Exception {
@@ -693,6 +740,80 @@ class WorkflowCommandHttpIT {
     }
 
     private HttpResponse<String> send(String command) throws Exception {return post(command,CSRF,origin,cookie,false);}
+
+    private HttpResponse<String> changeProjectWorkflow(String method, String path, String body, boolean csrf)
+            throws Exception {
+        var request = HttpRequest.newBuilder(URI.create(origin + path)).timeout(Duration.ofSeconds(15))
+            .header("Origin", origin).header("Cookie", cookie);
+        if (csrf) request.header("X-CSRF-Token", CSRF);
+        if (body != null) request.header("Content-Type", "application/json");
+        var payload = body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body);
+        return HTTP.send(request.method(method, payload).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private JsonNode projectWorkflows(String path) throws Exception {
+        var response = get(path, cookie);
+        assertEquals(200, response.statusCode(), response.body());
+        return JSON.readTree(response.body()).path("items");
+    }
+
+    @Test void legacyDraftListsAndRestoresWithItsOriginalIdentityAndPin() throws Exception {
+        project = legacyProject;
+        workflow = legacyDraft;
+        String list = "/api/projects/" + project + "/workflows";
+        String item = list + "/" + workflow;
+        String pin = "{\"pinned\":true}";
+
+        var original = projectWorkflows(list).get(0);
+        assertEquals(workflow.toString(), original.path("workflowId").asString());
+        assertEquals(LEGACY_DRAFT_TITLE, original.path("title").asString());
+        assertEquals("DRAFT", original.path("lifecycle").asString());
+        assertFalse(original.path("pinned").asBoolean());
+        assertEquals(200, get(item + "/snapshot", cookie).statusCode());
+        assertEquals(403, changeProjectWorkflow("DELETE", item, null, false).statusCode());
+
+        var firstPin = changeProjectWorkflow("PUT", item + "/pin", pin, true);
+        var repeatedPin = changeProjectWorkflow("PUT", item + "/pin", pin, true);
+        assertEquals(200, firstPin.statusCode(), firstPin.body());
+        assertEquals(200, repeatedPin.statusCode(), repeatedPin.body());
+        var pinned = JSON.readTree(firstPin.body());
+        assertEquals(pinned, JSON.readTree(repeatedPin.body()));
+        assertTrue(pinned.path("pinned").asBoolean());
+        assertEquals(pinned, projectWorkflows(list).get(0));
+
+        assertEquals(204, changeProjectWorkflow("DELETE", item, null, true).statusCode());
+        assertTrue(projectWorkflows(list).isEmpty());
+        assertEquals(workflow.toString(), projectWorkflows(list + "?view=trash").get(0).path("workflowId").asString());
+        assertEquals(404, get(item + "/snapshot", cookie).statusCode());
+        var cancel = controlBody(id(), "CANCEL_WORKFLOW").put("expectedEntityRevision", "0");
+        var rejected = send(JSON.writeValueAsString(cancel));
+        assertEquals(404, rejected.statusCode(), rejected.body());
+        assertEquals(0, count("wf_control_outbox"));
+
+        var restored = changeProjectWorkflow("POST", item + "/restore", null, true);
+        assertEquals(200, restored.statusCode(), restored.body());
+        assertEquals(pinned, JSON.readTree(restored.body()));
+        assertEquals(pinned, projectWorkflows(list).get(0));
+        assertTrue(projectWorkflows(list + "?view=trash").isEmpty());
+        assertEquals(200, get(item + "/snapshot", cookie).statusCode());
+    }
+
+    @Test void pendingWorkflowRemainsListedWhenTrashConflicts() throws Exception {
+        String list = "/api/projects/" + project + "/workflows";
+        String item = list + "/" + workflow;
+        var queueItem = queue(send(body(id(), "pending work must stay visible")));
+        var before = projectWorkflows(list);
+        assertEquals(workflow.toString(), before.get(0).path("workflowId").asString());
+
+        var rejected = changeProjectWorkflow("DELETE", item, null, true);
+        assertEquals(409, rejected.statusCode(), rejected.body());
+        assertEquals("WORKFLOW_BUSY", JSON.readTree(rejected.body()).path("reasonCode").asString());
+        assertEquals(before, projectWorkflows(list));
+        assertTrue(projectWorkflows(list + "?view=trash").isEmpty());
+        assertEquals("QUEUED", jdbc.queryForObject("select queue_state from wf_queue_slot where queue_item_id=?",
+            String.class, queueItem));
+    }
+
     private UUID queue(HttpResponse<String> accepted) {
         assertEquals(202,accepted.statusCode(),accepted.body());
         return UUID.fromString(JSON.readTree(accepted.body()).path("queueItemId").stringValue());

@@ -17,7 +17,7 @@ public final class WorkflowProfilePreparation {
         return new Configured(expectedSha,n.path("harness").asString(),n.path("harnessVersion").asString(),n.path("model").asString(),AcceptanceMode.valueOf(n.path("acceptanceMode").asString()),n.path("sanitizedFacts").toString());
     }
     public UUID stageCandidate(WorkflowPreparationScope scope,UUID workflow,long expectedRevision,Configured config){
-        scope.require(workflow);var states=scope.jdbc.query("select entity_revision,lifecycle from wf_workflow where workflow_id=? for update",(r,n)->new Object[]{r.getLong(1),r.getString(2)},workflow);
+        scope.require(workflow);var states=scope.jdbc.query("select entity_revision,lifecycle from wf_workflow where workflow_id=? and deleted_at is null for update",(r,n)->new Object[]{r.getLong(1),r.getString(2)},workflow);
         if(states.size()!=1)throw new WorkflowMailboxStore.Conflict("NOT_FOUND",null,null);Object[] w=states.getFirst();
         if((Long)w[0]!=expectedRevision)throw new WorkflowMailboxStore.Conflict("VERSION_CONFLICT",(Long)w[0],null);if(!"DRAFT".equals(w[1]))throw new WorkflowMailboxStore.Conflict("STATE_CONFLICT",(Long)w[0],null);
         scope.requireActiveGrant(workflow);UUID id=UUID.randomUUID();Profile p=new Profile(id,workflow,config.harness,config.version,config.model,config.mode,config.facts);var journal=new WorkflowProjectionJournal(scope.jdbc);

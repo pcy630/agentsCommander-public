@@ -46,11 +46,12 @@ export function WorkflowView({input, mode = 'preview', messages = [], pendingAns
         closeDetails();
     }
 
-    return <main className="workflow-view" aria-labelledby="workflow-view-title">
+    const Overview = mode === 'host' ? 'section' : 'main';
+    return <Overview className="workflow-view" aria-labelledby={mode === 'host' ? 'wf-workspace-title' : 'workflow-view-title'}>
         <header className="wf-header">
             <div className="wf-title-block">
                 <p className="wf-eyebrow">{mode === 'host' ? '工作流概览' : '工作流概览 · 只读'}</p>
-                <h1 id="workflow-view-title">工作流 {shortId(view.header.workflowId)}</h1>
+                {mode === 'preview' && <h1 id="workflow-view-title">工作流 {shortId(view.header.workflowId)}</h1>}
                 <p className="wf-subtitle">
                     {view.header.lifecycle}{mode === 'host' && input.workflow?.lifecycle === 'DRAFT' && '（DRAFT）'}
                     {' · '}{view.header.phase}
@@ -128,5 +129,5 @@ export function WorkflowView({input, mode = 'preview', messages = [], pendingAns
             <Icon name="shield" size={14}/>
             <span>只读 fixture 视图；未连接真实 Host，所有业务动作均保持关闭。</span>
         </footer>}
-    </main>;
+    </Overview>;
 }

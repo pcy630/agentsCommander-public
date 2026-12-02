@@ -3,6 +3,46 @@
   "policyVersion": "public-source-v58-first-release",
   "files": [
     {
+      "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowProjectRepository.java",
+      "purpose": "List, pin, recycle and restore workflows within a project",
+      "review": "First-party application queries and transaction logic without installation data"
+    },
+    {
+      "path": "backend/persistence/src/main/resources/db/migration/V59__workflow_project_list.sql",
+      "purpose": "Persist workflow pin and deletion state and index the project lists",
+      "review": "Public schema migration without installation records"
+    },
+    {
+      "path": "backend/web/src/main/java/dev/agentsmaster/web/workflow/WorkflowProjectController.java",
+      "purpose": "Expose the project workflow list and its management operations",
+      "review": "First-party authenticated HTTP endpoints using the public API contract"
+    },
+    {
+      "path": "frontend/e2e/workflow-list.spec.ts",
+      "purpose": "Exercise project workflow navigation, pinning and the recycle bin",
+      "review": "First-party browser tests with synthetic workflow and project data"
+    },
+    {
+      "path": "frontend/src/api/workflow-list.ts",
+      "purpose": "Read and manage the workflows shown in the project console",
+      "review": "First-party client for public project workflow endpoints"
+    },
+    {
+      "path": "frontend/src/app/workflow/WorkflowList.tsx",
+      "purpose": "Render project workflow rows, pin actions and the recycle bin",
+      "review": "First-party console components without installation-specific data"
+    },
+    {
+      "path": "frontend/src/app/workflow/WorkflowWorkspace.tsx",
+      "purpose": "Coordinate project workflow selection, creation, pinning and recovery",
+      "review": "First-party navigation and interaction code"
+    },
+    {
+      "path": "frontend/src/app/workflow/useWorkflowIndex.ts",
+      "purpose": "Load and refresh the project's active and recycled workflow lists",
+      "review": "First-party client state for the public list endpoints"
+    },
+    {
       "path": ".github/workflows/verify-docker-install.yml",
       "purpose": "Verify that an unauthenticated Linux Docker client can install the published release from Docker Hub",
       "review": "Public registry digests and synthetic installation only; no credentials or deployment configuration"
@@ -3143,6 +3183,11 @@
       "review": "First-party tests using synthetic public task, conversation and decision records"
     },
     {
+      "path": "frontend/e2e/workflow-create.spec.ts",
+      "purpose": "Browser regression tests for project-scoped Workflow draft creation",
+      "review": "First-party tests using synthetic public Host responses."
+    },
+    {
       "path": "frontend/e2e/workflow-m1.spec.ts",
       "purpose": "Workflow preview UI and isolated browser acceptance source",
       "review": "First-party candidate source; preview/test entry points only and production App/routes remain unchanged"
@@ -5181,6 +5226,11 @@
       "path": "ops/docker/pg-runtime.sh",
       "purpose": "Initialize the runtime database role for a new standard Compose installation",
       "review": "First-party installation script; runtime credentials are supplied at installation."
+    },
+    {
+      "path": "frontend/src/app/workflow/WorkflowCreate.tsx",
+      "purpose": "Create and reconcile a project-scoped Workflow draft in the production console",
+      "review": "First-party frontend code using public Host API contracts."
     },
     {
       "path": "frontend/src/app/workflow/WorkflowCommands.tsx",

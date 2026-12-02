@@ -104,7 +104,7 @@ public final class ManagedExecutionRepository {
         requireTransaction();if(!"ELIGIBILITY".equals(effect.kind()))return null;
         var lease=writerLease();Target target=target(effect.workflowId()).orElseThrow(()->failure("STATE_CONFLICT"));
         var wf=jdbc.queryForMap("select w.*,g.state grant_state from wf_workflow w join wf_authorization_grant g on g.grant_id=w.grant_id where w.workflow_id=? for update of w",target.workflow());
-        if(!"ACTIVE".equals(wf.get("lifecycle"))||!"NONE".equals(wf.get("recovery"))||Boolean.TRUE.equals(wf.get("dispatch_paused"))||!"ACTIVE".equals(wf.get("grant_state")))throw failure("STATE_CONFLICT");
+        if(wf.get("deleted_at")!=null||!"ACTIVE".equals(wf.get("lifecycle"))||!"NONE".equals(wf.get("recovery"))||Boolean.TRUE.equals(wf.get("dispatch_paused"))||!"ACTIVE".equals(wf.get("grant_state")))throw failure("STATE_CONFLICT");
         if(jdbc.queryForList("select grant_id from wf_authorization_grant where grant_id=? and state='ACTIVE' for share",UUID.class,wf.get("grant_id")).size()!=1)throw failure("STATE_CONFLICT");
         var budget=jdbc.queryForMap("select * from wf_budget_scope where budget_scope_id=? for update",wf.get("budget_scope_id"));
         jdbc.queryForList("select task_id from wf_task where task_id=? for update",UUID.class,target.task());

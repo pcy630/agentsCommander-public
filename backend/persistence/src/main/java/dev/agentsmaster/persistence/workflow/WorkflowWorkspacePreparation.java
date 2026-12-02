@@ -102,7 +102,7 @@ public final class WorkflowWorkspacePreparation {
     }
     public UUID recordPrepared(WorkflowPreparationScope scope,UUID profile,Observed actual){
         scope.require(actual.workflow);if(!scope.project.equals(actual.project)||!scope.lease.gate().hostId().equals(actual.host))throw conflict("NOT_FOUND");
-        var workflow=jdbc.queryForList("select lifecycle from wf_workflow where workflow_id=? for update",String.class,actual.workflow);
+        var workflow=jdbc.queryForList("select lifecycle from wf_workflow where workflow_id=? and deleted_at is null for update",String.class,actual.workflow);
         if(workflow.size()!=1||!"DRAFT".equals(workflow.getFirst()))throw conflict("STATE_CONFLICT");
         scope.requireActiveGrant(actual.workflow);
         if(!Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from wf_profile_snapshot where workflow_id=? and profile_id=?)",Boolean.class,actual.workflow,profile)))throw conflict("NOT_FOUND");
@@ -122,7 +122,7 @@ public final class WorkflowWorkspacePreparation {
         return new Observed(workspace,project,workflow,(UUID)r[0],(UUID)r[1],repository,path,(String)r[4],WorkflowJcs.digest(observation.path("approvedInput")),(String)r[6],(String)r[7],observation,(Long)r[10]);
     }
     public long sealPrepared(WorkflowPreparationScope scope,UUID profile,UUID workflow,long expectedRevision,Observed current,WorkflowQualificationProof proof){
-        scope.require(workflow);var states=jdbc.query("select entity_revision,lifecycle from wf_workflow where workflow_id=? for update",(r,n)->new Object[]{r.getLong(1),r.getString(2)},workflow);
+        scope.require(workflow);var states=jdbc.query("select entity_revision,lifecycle from wf_workflow where workflow_id=? and deleted_at is null for update",(r,n)->new Object[]{r.getLong(1),r.getString(2)},workflow);
         if(states.size()!=1||!"DRAFT".equals(states.getFirst()[1]))throw conflict("STATE_CONFLICT");long revision=(Long)states.getFirst()[0];if(revision!=expectedRevision)throw new WorkflowMailboxStore.Conflict("VERSION_CONFLICT",revision,null);
         scope.requireActiveGrant(workflow);proof.requireLocked(workflow,profile);
         if(!current.workflow.equals(workflow)||!current.project.equals(scope.project)||!current.host.equals(proof.key().installationId()))throw conflict("NOT_FOUND");

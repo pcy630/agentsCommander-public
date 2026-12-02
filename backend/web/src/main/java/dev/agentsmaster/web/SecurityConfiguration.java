@@ -166,7 +166,7 @@ public class SecurityConfiguration {
                 CommandStorageErrors.writeUnavailable(response);
                 return;
             }
-            if(path.matches("/api/projects/[^/]+/workflows/[^/]+/commands(?:/[^/]+)?"))
+            if(path.matches("/api/projects/[^/]+/workflows(?:/[^/]+(?:/(?:pin|restore|commands(?:/[^/]+)?))?)?"))
                 response.getWriter().write("{\"schemaVersion\":1,\"code\":\""+code+"\",\"reasonCode\":\""+code+"\",\"message\":\""+code+"\",\"currentEntityRevision\":null,\"currentFacts\":null,\"allowedActions\":[],\"receiptUrl\":null,\"retryable\":false,\"requestId\":null}");
             else response.getWriter().write("{\"code\":\""+code+"\",\"message\":\""+code+"\"}");
             if(status==401 || status==403)request.setAttribute(CommandStorageErrors.ACCESS_DENIED,true);

@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent} from 'react';
 import type {WorkflowCommand, WorkflowReadiness, WorkflowScope} from '../../api/workflow';
-import {createWorkflowCommandController, type FrozenWorkflowCommand} from './workflow-command.mjs';
+import {createWorkflowCommandController, workflowActorStorage, type FrozenWorkflowCommand} from './workflow-command.mjs';
 import {workflowErrorText} from './workflow-error.mjs';
 import {validWorkflowId, workflowPath, type Navigate} from './workflow-route';
 import type {HostSubmission, WorkflowViewInput} from './workflow-view-model';
@@ -41,20 +41,6 @@ function AssignmentFields({disabled}: {disabled: boolean}) {
     </fieldset>;
 }
 
-function actorStorage(actorId: string): Storage {
-    const prefix = `workflow-ui:${actorId}:`;
-    const prefixKey = (key: string) => prefix + key;
-    // The controller uses keyed access only. This adapter keeps receipts and drafts scoped to the signed-in actor.
-    return {
-        getItem: key => window.sessionStorage.getItem(prefixKey(key)),
-        setItem: (key, value) => window.sessionStorage.setItem(prefixKey(key), value),
-        removeItem: key => window.sessionStorage.removeItem(prefixKey(key)),
-        clear: () => { throw new Error('Scoped storage requires a key'); },
-        key: () => null,
-        length: 0,
-    };
-}
-
 export function WorkflowCommands({actorId, scope, input, ready, connected, onSubmission, navigate}: {
     actorId: string;
     scope: WorkflowScope;
@@ -64,7 +50,7 @@ export function WorkflowCommands({actorId, scope, input, ready, connected, onSub
     onSubmission: (submission: HostSubmission) => void;
     navigate: Navigate;
 }) {
-    const storage = useMemo(() => actorStorage(actorId), [actorId]);
+    const storage = useMemo(() => workflowActorStorage(actorId), [actorId]);
     const controller = useMemo(() => createWorkflowCommandController({storage}), [storage]);
     const key = `draft:${scope.hostId}:${scope.projectId}:${scope.workflowId}`;
     const [ledger, setLedger] = useState<Ledger>(() => {

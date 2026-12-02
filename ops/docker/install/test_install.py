@@ -89,7 +89,7 @@ class EntrypointTests(unittest.TestCase):
             "--agentsmaster.projects.dir=" + str(self.root / "projects"),
             "--agentsmaster.attachments.dir=" + str(self.root / "attachments"),
             "--agentsmaster.log.dir=" + str(self.root / "logs"),
-            "--agentsmaster.release.expected-schema-version=58",
+            "--agentsmaster.release.expected-schema-version=" + layout.release_schema_version(),
             "--server.port=8080",
             "--server.address=127.0.0.1",
         ], arguments)
