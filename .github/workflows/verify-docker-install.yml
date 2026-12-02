@@ -1,0 +1,31 @@
+name: Install the published Docker release
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Download the installer anonymously and verify the archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$RUNNER_TEMP/anonymous-docker"
+          mkdir -m 0700 "$DOCKER_CONFIG"
+          printf 'DOCKER_CONFIG=%s\n' "$DOCKER_CONFIG" >> "$GITHUB_ENV"
+          archive=agentscommander-0.1.0-linux-amd64-install.tar.gz
+          docker run --rm --network none --platform linux/amd64 \
+            fish630/agentscommander:installer-0.1.0@sha256:a3c1cf2c40b9158e01377c2aa6abc67613e1386fd3aeed6973efd2962c6d4775 > "$archive"
+          printf '%s  %s\n' 9285a7d9f6ddbea62eb2b4ee2a61bdef4e42d9b8b8b167e98d2bd5350c982ea2 "$archive" | sha256sum --check --strict -
+          tar -xzf "$archive"
+      - name: Install on an empty database and verify the three providers
+        working-directory: agentscommander-0.1.0-install
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh setup.sh
+          docker compose -p agentsmaster exec -T app codex --version | grep -F '0.162.1'
+          docker compose -p agentsmaster exec -T app dsh --version | grep -F '0.2.1-rc.5'
+          docker compose -p agentsmaster exec -T app /opt/codebuddy/node_modules/.bin/codebuddy --version | grep -F '2.164.0'
+          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep -F 'id="root"'

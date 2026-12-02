@@ -1,5 +1,5 @@
 {
-  "contentSha256": "88044267c0cf6bef5cf5c3290150fd886c6094a44bd696247bc62f73b2477176",
+  "contentSha256": "8292f74259563952955bd8d81bce63535d40fe7945421852d226a2e1cda43d73",
   "exporterVersion": "1.0",
   "files": [
     {
@@ -25,6 +25,12 @@
       "path": ".github/workflows/public-verify.yml",
       "sha256": "5769ba3213e99e7ce6e57667fd0b7a6063c6288fb9bca7ae8dc65f625a3bce08",
       "size": 5795
+    },
+    {
+      "mode": "100644",
+      "path": ".github/workflows/verify-docker-install.yml",
+      "sha256": "364ffd40b4d9ec9a449847d2ef52d655005f59aebd181496d5da15f06ab9abfc",
+      "size": 1529
     },
     {
       "mode": "100644",
@@ -59,8 +65,8 @@
     {
       "mode": "100644",
       "path": "README.md",
-      "sha256": "0c47bfd2ffd8780244a771989c25ddc59eb3e34364c3c72bc649d83011655865",
-      "size": 2688
+      "sha256": "bb17bbdccafaea461d378abbbb136cd12ea5d84494b5a6e7159d15571bf38e66",
+      "size": 3506
     },
     {
       "mode": "100644",
@@ -6053,8 +6059,8 @@
     {
       "mode": "100644",
       "path": "ops/opensource/manifest.json",
-      "sha256": "a04f1e21dd765a5a26e3db1c2b683370a11d6ee02568f570e4542a582affbd29",
-      "size": 300857
+      "sha256": "531d75f739c1a91a61b7d7c68c71bd23697c49736d88d131cfd673e82cc084cc",
+      "size": 301170
     },
     {
       "mode": "100644",
@@ -6264,7 +6270,7 @@
   "rules": {
     "path": "ops/opensource/manifest.json",
     "policyVersion": "public-source-v58-first-release",
-    "sha256": "a04f1e21dd765a5a26e3db1c2b683370a11d6ee02568f570e4542a582affbd29"
+    "sha256": "531d75f739c1a91a61b7d7c68c71bd23697c49736d88d131cfd673e82cc084cc"
   },
   "schemaVersion": 1
 }

@@ -3,6 +3,11 @@
   "policyVersion": "public-source-v58-first-release",
   "files": [
     {
+      "path": ".github/workflows/verify-docker-install.yml",
+      "purpose": "Verify that an unauthenticated Linux Docker client can install the published release from Docker Hub",
+      "review": "Public registry digests and synthetic installation only; no credentials or deployment configuration"
+    },
+    {
       "path": "backend/persistence/src/main/java/dev/agentsmaster/persistence/workflow/WorkflowInboxCapacity.java",
       "purpose": "Apply scoped inbox and installation storage watermarks to ordinary messages",
       "review": "First-party transaction logic without installation data"
